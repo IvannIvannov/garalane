@@ -70,8 +70,8 @@ export default function ServiceHistory({ vehicle, locale }: { vehicle: Vehicle; 
   }
 
   return (
-    <details className={styles.history}>
-      <summary>{t.title}</summary>
+    <section className={styles.history} aria-label={t.title}>
+      <h3 className={styles.panelHeading}>{t.title}</h3>
       <div className={styles.historyBody}>
         {editor === null ? (
           <button type="button" className={styles.primary} onClick={() => openEditor("new")}>{t.add}</button>
@@ -107,6 +107,6 @@ export default function ServiceHistory({ vehicle, locale }: { vehicle: Vehicle; 
           </ul>
         )}
       </div>
-    </details>
+    </section>
   );
 }

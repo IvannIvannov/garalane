@@ -1,0 +1,28 @@
+export const documentText = {
+  bg: {
+    title: "Документи",
+    add: "Добави документ",
+    edit: "Редактирай документ",
+    name: "Име на документа",
+    reference: "Номер (по избор)",
+    expiry: "Валиден до (по избор)",
+    note: "Бележка (по избор)",
+    empty: "Все още няма записани документи.",
+    invalid: "Въведи име на документа и провери датата на валидност.",
+    missing: "Автомобилът или документът вече липсва.",
+    status: { valid: "Валиден", expiring: "Изтича до 30 дни", expired: "Изтекъл", noExpiry: "Без посочен срок" },
+  },
+  en: {
+    title: "Documents",
+    add: "Add document",
+    edit: "Edit document",
+    name: "Document name",
+    reference: "Reference number (optional)",
+    expiry: "Valid until (optional)",
+    note: "Note (optional)",
+    empty: "There are no documents yet.",
+    invalid: "Enter a document name and check the expiry date.",
+    missing: "The vehicle or document no longer exists.",
+    status: { valid: "Valid", expiring: "Expires within 30 days", expired: "Expired", noExpiry: "No expiry date supplied" },
+  },
+} as const;

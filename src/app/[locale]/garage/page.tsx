@@ -36,10 +36,8 @@ export default async function GaragePage({ params }: GaragePageProps) {
     <>
       <Header locale={locale} />
       <main className={styles.main}>
-        <h1>{t.title}</h1>
-        <p>{t.description}</p>
-        <p className={styles.storage}>{t.storage}</p>
         <VehicleGarage locale={locale} />
+        <p className={styles.storage}>{t.storage}</p>
       </main>
       <Footer locale={locale} />
     </>

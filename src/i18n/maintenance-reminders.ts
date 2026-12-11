@@ -1,0 +1,38 @@
+export const reminderText = {
+  bg: {
+    title: "Напомняния за обслужване",
+    add: "Добави напомняне",
+    edit: "Редактирай напомняне",
+    task: "Какво предстои",
+    date: "Срок по дата",
+    mileage: "Срок по пробег (км)",
+    help: "Въведи дата, пробег или и двете. При два срока важи първият достигнат.",
+    complete: "Отбележи като изпълнено",
+    reopen: "Върни като активно",
+    empty: "Все още няма напомняния.",
+    invalid: "Въведи задача и поне един валиден срок.",
+    missing: "Автомобилът или напомнянето вече липсва.",
+    status: {
+      upcoming: "Предстои", due: "Достигнат срок", overdue: "Просрочено",
+      completed: "Изпълнено", unknownMileage: "Липсва текущ пробег",
+    },
+  },
+  en: {
+    title: "Maintenance reminders",
+    add: "Add reminder",
+    edit: "Edit reminder",
+    task: "Maintenance task",
+    date: "Due date",
+    mileage: "Due mileage (km)",
+    help: "Enter a date, mileage, or both. The reminder is due when either limit is reached.",
+    complete: "Mark as complete",
+    reopen: "Reopen",
+    empty: "There are no reminders yet.",
+    invalid: "Enter a task and at least one valid deadline.",
+    missing: "The vehicle or reminder no longer exists.",
+    status: {
+      upcoming: "Upcoming", due: "Due", overdue: "Overdue",
+      completed: "Completed", unknownMileage: "Current mileage unavailable",
+    },
+  },
+} as const;

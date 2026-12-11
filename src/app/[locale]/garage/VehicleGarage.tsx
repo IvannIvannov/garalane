@@ -3,11 +3,13 @@
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 
 import type { Locale } from "@/i18n/config";
+import { garageDashboard } from "@/i18n/garage-dashboard";
 import { vehicleText } from "@/i18n/vehicles";
 
 import styles from "./garage.module.css";
 import VehicleFields from "./VehicleFields";
-import ServiceHistory from "./ServiceHistory";
+import GarageCarArt from "../GarageCarArt";
+import GarageDashboard from "./GarageDashboard";
 import {
   getVehicleSnapshot,
   isFuelType,
@@ -22,8 +24,11 @@ const serverSnapshot = () => undefined;
 
 export default function VehicleGarage({ locale }: { locale: Locale }) {
   const t = vehicleText[locale];
+  const dashboard = garageDashboard[locale];
   const snapshot = useSyncExternalStore(subscribeToVehicles, getVehicleSnapshot, serverSnapshot);
   const [editor, setEditor] = useState<Vehicle | "new" | null>(null);
+  const [selectedId, setSelectedId] = useState("");
+  const [announcement, setAnnouncement] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -38,22 +43,23 @@ export default function VehicleGarage({ locale }: { locale: Locale }) {
   }
 
   const existing = editor === "new" ? null : editor;
-  const number = new Intl.NumberFormat(locale);
+  const selected = vehicles.find(({ id }) => id === selectedId) ?? vehicles[0];
 
   function openEditor(target: typeof editor) {
     setError("");
+    setAnnouncement("");
     setEditor(target);
   }
 
-  async function apply(update: Parameters<typeof updateVehicles>[0], closeEditor = false) {
+  async function apply(update: Parameters<typeof updateVehicles>[0], onSuccess?: () => void) {
     if (pending) return;
     setPending(true);
     setError("");
     try {
       if (!(await updateVehicles(update))) {
         setError(t.missing);
-      } else if (closeEditor) {
-        setEditor(null);
+      } else {
+        onSuccess?.();
       }
     } catch {
       setError(t.saveError);
@@ -82,15 +88,21 @@ export default function VehicleGarage({ locale }: { locale: Locale }) {
       return;
     }
 
+    const id = existing?.id ?? crypto.randomUUID();
     void apply((current) => {
-      if (!existing) return [...current, { id: crypto.randomUUID(), make, model, year, mileage, fuel, engine }];
+      if (!existing) return [...current, { id, make, model, year, mileage, fuel, engine }];
       if (!current.some(({ id }) => id === existing.id)) return null;
       return current.map((car) => car.id === existing.id ? { ...car, make, model, year, mileage, fuel, engine } : car);
-    }, true);
+    }, () => {
+      setEditor(null);
+      setSelectedId(id);
+      if (!existing) setAnnouncement(dashboard.added.replace("{vehicle}", () => make + " " + model));
+    });
   }
 
   function remove(vehicle: Vehicle) {
     if (!window.confirm(t.confirm.replace("{vehicle}", () => `${vehicle.make} ${vehicle.model}`))) return;
+    setAnnouncement("");
     void apply((current) => current.some(({ id }) => id === vehicle.id)
       ? current.filter(({ id }) => id !== vehicle.id)
       : null);
@@ -98,11 +110,15 @@ export default function VehicleGarage({ locale }: { locale: Locale }) {
 
   return (
     <section className={styles.workspace} aria-label={t.title} aria-busy={pending}>
-      {editor === null ? (
-        <button className={styles.primary} type="button" onClick={() => openEditor("new")} disabled={pending}>
-          {t.add}
-        </button>
-      ) : (
+      <div className={styles.garageToolbar}>
+        <h1>{t.title}</h1>
+        {editor === null && (
+          <button className={styles.garageAdd} type="button" onClick={() => openEditor("new")} disabled={pending}>
+            <span aria-hidden="true">+</span> {t.add}
+          </button>
+        )}
+      </div>
+      {editor !== null && (
         <form className={styles.editor} onSubmit={save}>
           <h2>{existing ? t.edit : t.add}</h2>
           <VehicleFields existing={existing} locale={locale} pending={pending} />
@@ -113,23 +129,31 @@ export default function VehicleGarage({ locale }: { locale: Locale }) {
         </form>
       )}
       {error && <p role="alert" className={styles.error}>{error}</p>}
-      {vehicles.length === 0 ? <p className={styles.empty}>{t.empty}</p> : (
-        <ul className={styles.list}>
-          {vehicles.map((vehicle) => (
-            <li key={vehicle.id} className={styles.vehicle}>
-              <div>
-                <h2>{vehicle.make} {vehicle.model}</h2>
-                <p>{vehicle.year}{vehicle.mileage !== null && ` · ${number.format(vehicle.mileage)} ${t.kilometers}`}</p>
-                {vehicle.fuel && <p>{t.fuels[vehicle.fuel]}{vehicle.engine && ` · ${vehicle.engine.replace(/ · US EPA$/, " · " + t.usMarket)}`}</p>}
-              </div>
-              <div className={styles.actions}>
-                <button type="button" className={styles.secondary} aria-label={`${t.edit} — ${vehicle.make} ${vehicle.model}`} disabled={pending || editor !== null} onClick={() => openEditor(vehicle)}>{t.edit}</button>
-                <button type="button" className={styles.secondary} aria-label={`${t.remove} — ${vehicle.make} ${vehicle.model}`} disabled={pending || editor !== null} onClick={() => remove(vehicle)}>{t.remove}</button>
-              </div>
-              <ServiceHistory vehicle={vehicle} locale={locale} />
-            </li>
-          ))}
-        </ul>
+      {announcement && <p className={styles.garageWelcome} role="status">{announcement}</p>}
+      {selected ? (
+        <div className={styles.garageLayout}>
+          <aside className={styles.fleet}>
+            <h2>{dashboard.fleet}</h2>
+            <ul>
+              {vehicles.map((vehicle) => (
+                <li key={vehicle.id}>
+                  <button type="button" aria-pressed={selected.id === vehicle.id} disabled={editor !== null || pending}
+                    onClick={() => { setSelectedId(vehicle.id); setAnnouncement(""); }}>
+                    <strong>{vehicle.make} {vehicle.model}</strong>
+                    <span>{vehicle.year}{vehicle.fuel && " · " + t.fuels[vehicle.fuel]}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </aside>
+          <GarageDashboard key={selected.id} vehicle={selected} locale={locale} locked={pending || editor !== null}
+            edit={() => openEditor(selected)} remove={() => remove(selected)} />
+        </div>
+      ) : (
+        <div className={styles.garageEmpty}>
+          <div className={styles.emptyCopy}><h2>{dashboard.emptyTitle}</h2><p>{dashboard.emptyCopy}</p></div>
+          <div className={styles.stageArt} aria-hidden="true"><GarageCarArt /></div>
+        </div>
       )}
     </section>
   );

@@ -1,3 +1,6 @@
+import { isVehicleDocument, type VehicleDocument } from "./vehicle-document";
+import { isMaintenanceReminder, type MaintenanceReminder } from "./maintenance-reminder";
+import { isExpenseRecord, type ExpenseRecord } from "./expense-record";
 import { isServiceRecord, type ServiceRecord } from "./service-record";
 
 export const fuelTypes = [
@@ -19,6 +22,9 @@ export type Vehicle = {
   fuel?: FuelType;
   engine?: string;
   serviceHistory?: ServiceRecord[];
+  expenses?: ExpenseRecord[];
+  reminders?: MaintenanceReminder[];
+  documents?: VehicleDocument[];
 };
 
 const key = "garalane.vehicles.v1";
@@ -28,7 +34,7 @@ export const latestYear = () => new Date().getFullYear() + 1;
 
 function isVehicle(value: unknown): value is Vehicle {
   if (!value || typeof value !== "object") return false;
-  const { id, make, model, year, mileage, fuel, engine, serviceHistory } = value as Partial<Vehicle>;
+  const { id, make, model, year, mileage, fuel, engine, serviceHistory, expenses, reminders, documents } = value as Partial<Vehicle>;
   return (
     typeof id === "string" && id.length > 0 &&
     typeof make === "string" && make.trim().length > 0 && make.length <= 60 &&
@@ -38,6 +44,12 @@ function isVehicle(value: unknown): value is Vehicle {
     (engine === undefined || (typeof engine === "string" && engine.trim().length > 0 && engine.length <= 160)) &&
     (serviceHistory === undefined || (Array.isArray(serviceHistory) && serviceHistory.every(isServiceRecord) &&
       new Set(serviceHistory.map(({ id }) => id)).size === serviceHistory.length)) &&
+    (expenses === undefined || (Array.isArray(expenses) && expenses.every(isExpenseRecord) &&
+      new Set(expenses.map(({ id }) => id)).size === expenses.length)) &&
+    (reminders === undefined || (Array.isArray(reminders) && reminders.every(isMaintenanceReminder) &&
+      new Set(reminders.map(({ id }) => id)).size === reminders.length)) &&
+    (documents === undefined || (Array.isArray(documents) && documents.every(isVehicleDocument) &&
+      new Set(documents.map(({ id }) => id)).size === documents.length)) &&
     (mileage === null || (typeof mileage === "number" && Number.isSafeInteger(mileage) && mileage >= 0))
   );
 }
@@ -83,4 +95,12 @@ export async function updateVehicles(update: (vehicles: Vehicle[]) => Vehicle[] 
   };
 
   return navigator.locks ? navigator.locks.request(key, write) : write();
+}
+
+export function recordedMileage(vehicle: Vehicle) {
+  let highest = vehicle.mileage;
+  for (const record of [...(vehicle.serviceHistory ?? []), ...(vehicle.expenses ?? [])]) {
+    highest = Math.max(highest ?? 0, record.mileage);
+  }
+  return highest;
 }
