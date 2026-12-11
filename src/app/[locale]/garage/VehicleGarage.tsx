@@ -10,6 +10,7 @@ import styles from "./garage.module.css";
 import VehicleFields from "./VehicleFields";
 import GarageCarArt from "../GarageCarArt";
 import GarageDashboard from "./GarageDashboard";
+import GarageBackup from "./GarageBackup";
 import {
   getVehicleSnapshot,
   isFuelType,
@@ -155,6 +156,7 @@ export default function VehicleGarage({ locale }: { locale: Locale }) {
           <div className={styles.stageArt} aria-hidden="true"><GarageCarArt /></div>
         </div>
       )}
+      <GarageBackup locale={locale} hasVehicles={vehicles.length > 0} disabled={pending || editor !== null} />
     </section>
   );
 }

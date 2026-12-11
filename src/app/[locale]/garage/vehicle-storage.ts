@@ -55,7 +55,10 @@ function isVehicle(value: unknown): value is Vehicle {
 }
 
 export function parseVehicles(serialized: string): Vehicle[] {
-  const vehicles: unknown = JSON.parse(serialized);
+  return validateVehicles(JSON.parse(serialized));
+}
+
+export function validateVehicles(vehicles: unknown): Vehicle[] {
   if (!Array.isArray(vehicles) || !vehicles.every(isVehicle) ||
       new Set(vehicles.map((vehicle) => vehicle.id)).size !== vehicles.length) {
     throw new Error("Invalid garage data");
