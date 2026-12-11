@@ -7,6 +7,7 @@ import { vehicleText } from "@/i18n/vehicles";
 
 import styles from "./garage.module.css";
 import VehicleFields from "./VehicleFields";
+import ServiceHistory from "./ServiceHistory";
 import {
   getVehicleSnapshot,
   isFuelType,
@@ -125,6 +126,7 @@ export default function VehicleGarage({ locale }: { locale: Locale }) {
                 <button type="button" className={styles.secondary} aria-label={`${t.edit} — ${vehicle.make} ${vehicle.model}`} disabled={pending || editor !== null} onClick={() => openEditor(vehicle)}>{t.edit}</button>
                 <button type="button" className={styles.secondary} aria-label={`${t.remove} — ${vehicle.make} ${vehicle.model}`} disabled={pending || editor !== null} onClick={() => remove(vehicle)}>{t.remove}</button>
               </div>
+              <ServiceHistory vehicle={vehicle} locale={locale} />
             </li>
           ))}
         </ul>

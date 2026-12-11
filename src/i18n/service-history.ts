@@ -1,0 +1,28 @@
+export const serviceHistoryText = {
+  bg: {
+    title: "Сервизна история",
+    add: "Добави обслужване",
+    edit: "Редактирай обслужване",
+    empty: "Все още няма записани обслужвания.",
+    date: "Дата",
+    kind: "Вид обслужване",
+    mileage: "Пробег (км)",
+    amount: "Сума (EUR)",
+    note: "Бележка (по избор)",
+    invalid: "Въведи валидна дата, вид обслужване, пробег и сума с до два знака след десетичния разделител.",
+    missing: "Автомобилът или обслужването вече липсва.",
+  },
+  en: {
+    title: "Service history",
+    add: "Add a service record",
+    edit: "Edit service record",
+    empty: "There are no service records yet.",
+    date: "Date",
+    kind: "Service type",
+    mileage: "Mileage (km)",
+    amount: "Amount (EUR)",
+    note: "Note (optional)",
+    invalid: "Enter a valid date, service type, mileage and amount with up to two decimal places.",
+    missing: "The vehicle or service record no longer exists.",
+  },
+} as const;

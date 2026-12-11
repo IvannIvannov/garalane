@@ -32,7 +32,7 @@
 }
 
 .fields label { display: grid; gap: 4px; font-size: 0.875rem; }
-.fields input {
+.fields input, .fields textarea {
   width: 100%;
   min-height: 44px;
   padding: 8px 10px;
@@ -169,3 +169,40 @@
   right: 12px;
   content: "✓";
 }
+
+.history {
+  flex: 0 0 100%;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+}
+
+.history summary {
+  padding-top: 12px;
+  color: var(--blue-dark);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.historyBody {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.historyNote { grid-column: 1 / -1; }
+.historyNote textarea { resize: vertical; }
+.serviceRecord {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  overflow-wrap: anywhere;
+}
+.serviceRecord > div { min-width: 0; }
+.serviceRecord h3 { font-size: 1rem; }
+.serviceNote { margin-top: 5px; white-space: pre-wrap; }

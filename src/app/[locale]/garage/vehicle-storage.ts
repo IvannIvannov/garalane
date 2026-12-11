@@ -1,3 +1,5 @@
+import { isServiceRecord, type ServiceRecord } from "./service-record";
+
 export const fuelTypes = [
   "petrol", "diesel", "electric", "hybrid", "plugInHybrid", "lpg", "cng", "ethanol", "hydrogen", "other",
 ] as const;
@@ -16,6 +18,7 @@ export type Vehicle = {
   mileage: number | null;
   fuel?: FuelType;
   engine?: string;
+  serviceHistory?: ServiceRecord[];
 };
 
 const key = "garalane.vehicles.v1";
@@ -25,7 +28,7 @@ export const latestYear = () => new Date().getFullYear() + 1;
 
 function isVehicle(value: unknown): value is Vehicle {
   if (!value || typeof value !== "object") return false;
-  const { id, make, model, year, mileage, fuel, engine } = value as Partial<Vehicle>;
+  const { id, make, model, year, mileage, fuel, engine, serviceHistory } = value as Partial<Vehicle>;
   return (
     typeof id === "string" && id.length > 0 &&
     typeof make === "string" && make.trim().length > 0 && make.length <= 60 &&
@@ -33,6 +36,8 @@ function isVehicle(value: unknown): value is Vehicle {
     typeof year === "number" && Number.isInteger(year) && year >= 1886 &&
     (fuel === undefined || isFuelType(fuel)) &&
     (engine === undefined || (typeof engine === "string" && engine.trim().length > 0 && engine.length <= 160)) &&
+    (serviceHistory === undefined || (Array.isArray(serviceHistory) && serviceHistory.every(isServiceRecord) &&
+      new Set(serviceHistory.map(({ id }) => id)).size === serviceHistory.length)) &&
     (mileage === null || (typeof mileage === "number" && Number.isSafeInteger(mileage) && mileage >= 0))
   );
 }
