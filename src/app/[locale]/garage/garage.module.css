@@ -207,6 +207,79 @@
 .serviceRecord h3 { font-size: 1rem; }
 .serviceNote { margin-top: 5px; white-space: pre-wrap; }
 
+.spendingChart {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(12px, 2vw, 22px);
+  border-radius: 14px;
+  background: linear-gradient(120deg, #253449, var(--graphite));
+  color: var(--dark-copy);
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+}
+.chartHeader, .chartHeader dl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.chartHeader strong { display: block; color: white; font-size: 1.65rem; }
+.chartHeader dd { margin: 0; color: white; font-weight: 600; }
+.chartHeader dt span {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 3px;
+}
+.fuel { background: #e4fa95; }
+.service { background: #87bcff; }
+.other { background: #ffaf83; }
+.chartMonths {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  margin: 18px 0 8px;
+}
+.chartMonths button {
+  padding: 6px 0;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font-size: .8rem;
+}
+.chartMonths button:hover { background: #ffffff10; }
+.chartMonths button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px #e4fa95;
+  color: #e4fa95;
+  background: #e4fa9512;
+  font-weight: 700;
+}
+.chartTrack {
+  display: flex;
+  flex-direction: column-reverse;
+  width: min(52%, 28px);
+  height: 100px;
+  margin: 0 auto 6px;
+  background: #ffffff10;
+  border-radius: 5px;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chartTrack span { transition: height .25s ease; }
+}
+@container (max-width: 520px) {
+  .chartMonths { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .chartTrack { height: 60px; }
+  .chartHeader dl { width: 100%; gap: 6px; font-size: .78rem; }
+}
+
 .expenseControls {
   display: flex;
   flex-wrap: wrap;

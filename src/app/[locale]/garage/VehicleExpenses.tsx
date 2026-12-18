@@ -8,6 +8,7 @@ import { serviceHistoryText } from "@/i18n/service-history";
 import { vehicleText } from "@/i18n/vehicles";
 
 import { getMonthlyExpenses, isExpenseRecord, type ExpenseRecord } from "./expense-record";
+import { annualExpenses, categories } from "./annual-expenses";
 import styles from "./garage.module.css";
 import { parseServiceAmount } from "./service-record";
 import { updateVehicles, type Vehicle } from "./vehicle-storage";
@@ -35,6 +36,10 @@ export default function VehicleExpenses({ vehicle, locale }: { vehicle: Vehicle;
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   const number = new Intl.NumberFormat(locale);
   const currency = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" });
+  const year = month.slice(0, 4);
+  const annual = annualExpenses(vehicle.expenses ?? [], vehicle.serviceHistory ?? [], year);
+  const peak = Math.max(1, ...annual.months.map((item) => item.total));
+  const shortMonth = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
 
   function openEditor(next: typeof editor) {
     setError("");
@@ -51,10 +56,10 @@ export default function VehicleExpenses({ vehicle, locale }: { vehicle: Vehicle;
       id: existing?.id ?? crypto.randomUUID(),
       category: field("category"),
       date: field("date"),
-      kind: field("kind"),
-      mileage: mileage ? Number(mileage) : NaN,
+      kind: field("kind") || undefined,
+      mileage: mileage ? Number(mileage) : undefined,
       amountCents: parseServiceAmount(field("amount")),
-      note: field("note"),
+      note: field("note") || undefined,
     };
     if (!isExpenseRecord(expense)) {
       setError(t.invalid);
@@ -91,6 +96,38 @@ export default function VehicleExpenses({ vehicle, locale }: { vehicle: Vehicle;
     <section className={styles.history} aria-label={t.title}>
       <h3 className={styles.panelHeading}>{t.title}</h3>
       <div className={styles.historyBody}>
+        <div className={styles.spendingChart}>
+          <div className={styles.chartHeader}>
+            <div>{t.annual} · {year}<strong>{currency.format(annual.totals.total / 100)}</strong></div>
+            <dl>
+              {categories.map((category) => (
+                <div key={category}>
+                  <dt><span className={styles[category]} />{t[category]}</dt>
+                  <dd>{currency.format(annual.totals[category] / 100)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className={styles.chartMonths} role="group" aria-label={t.chart}>
+            {annual.months.map((item) => {
+              const start = new Date(item.key + "-01");
+              const label = monthLabel.format(start) + " · " + currency.format(item.total / 100);
+              return (
+                <button key={item.key} type="button" aria-label={label} title={label}
+                  aria-pressed={month === item.key} onClick={() => setMonth(item.key)}>
+                  <span className={styles.chartTrack}>
+                    {categories.map((category) => (
+                      <span key={category} className={styles[category]}
+                        style={{ height: (item[category] / peak) * 100 + "%" }} />
+                    ))}
+                  </span>
+                  {shortMonth.format(start).replace(/\.$/, "")}
+                </button>
+              );
+            })}
+          </div>
+          <p>{t.chart}</p>
+        </div>
         <div className={styles.expenseControls}>
           <div className={styles.expenseMonth}>
             <label>{t.month}
@@ -103,7 +140,7 @@ export default function VehicleExpenses({ vehicle, locale }: { vehicle: Vehicle;
           </div>
           {editor === null && <button type="button" className={styles.primary} onClick={() => openEditor("new")}>{t.add}</button>}
         </div>
-        <dl className={styles.expenseTotals}>
+        <dl className={styles.expenseTotals} aria-live="polite" aria-atomic="true">
           <div><dt>{t.total}</dt><dd>{currency.format(total / 100)}</dd></div>
           <div><dt>{t.fuel}</dt><dd>{currency.format(totals.fuel / 100)}</dd></div>
           <div><dt>{t.service}</dt><dd>{currency.format(totals.service / 100)}</dd></div>
@@ -117,8 +154,8 @@ export default function VehicleExpenses({ vehicle, locale }: { vehicle: Vehicle;
                 <option value="other">{t.other}</option>
               </select></label>
               <label>{fields.date}<input name="date" type="date" defaultValue={existing?.date} required disabled={pending} /></label>
-              <label>{t.description}<input name="kind" defaultValue={existing?.kind} maxLength={120} required disabled={pending} /></label>
-              <label>{fields.mileage}<input name="mileage" type="number" min={0} step={1} defaultValue={existing?.mileage} required disabled={pending} /></label>
+              <label>{t.description} ({t.optional})<input name="kind" defaultValue={existing?.kind} maxLength={120} disabled={pending} /></label>
+              <label>{fields.mileage} · {t.optional}<input name="mileage" type="number" min={0} step={1} defaultValue={existing?.mileage} disabled={pending} /></label>
               <label>{fields.amount}<input name="amount" inputMode="decimal" defaultValue={existing ? (existing.amountCents / 100).toFixed(2) : ""} required disabled={pending} /></label>
               <label className={styles.historyNote}>{fields.note}<textarea name="note" defaultValue={existing?.note} maxLength={1000} rows={3} disabled={pending} /></label>
             </div>
@@ -134,12 +171,17 @@ export default function VehicleExpenses({ vehicle, locale }: { vehicle: Vehicle;
             {entries.map((entry) => (
               <li key={entry.category + "-" + entry.id} className={styles.serviceRecord}>
                 <div>
-                  <h3>{entry.kind}</h3>
-                  <p>{t[entry.category]} · <time dateTime={entry.date}>{date.format(new Date(entry.date))}</time> · {number.format(entry.mileage)} {common.kilometers} · {currency.format(entry.amountCents / 100)}</p>
+                  <h3>{entry.kind || t[entry.category]}</h3>
+                  <p>
+                    {entry.kind && t[entry.category] + " · "}
+                    <time dateTime={entry.date}>{date.format(new Date(entry.date))}</time>
+                    {entry.mileage !== undefined && " · " + number.format(entry.mileage) + " " + common.kilometers}
+                    {" · " + currency.format(entry.amountCents / 100)}
+                  </p>
                   {entry.note && <p className={styles.serviceNote}>{entry.note}</p>}
                 </div>
                 {entry.category !== "service" && (
-                  <button type="button" className={styles.secondary} aria-label={t.edit + " — " + entry.kind}
+                  <button type="button" className={styles.secondary} aria-label={t.edit + " — " + (entry.kind || t[entry.category])}
                     disabled={editor !== null} onClick={() => openEditor(entry)}>{common.edit}</button>
                 )}
               </li>

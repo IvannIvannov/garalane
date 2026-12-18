@@ -103,7 +103,7 @@ export async function updateVehicles(update: (vehicles: Vehicle[]) => Vehicle[] 
 export function recordedMileage(vehicle: Vehicle) {
   let highest = vehicle.mileage;
   for (const record of [...(vehicle.serviceHistory ?? []), ...(vehicle.expenses ?? [])]) {
-    highest = Math.max(highest ?? 0, record.mileage);
+    if (record.mileage !== undefined) highest = Math.max(highest ?? 0, record.mileage);
   }
   return highest;
 }

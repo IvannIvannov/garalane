@@ -1,9 +1,9 @@
-import { isServiceRecord, type ServiceRecord } from "./service-record";
+import { isCostRecord, type CostRecord, type ServiceRecord } from "./service-record";
 
-export type ExpenseRecord = ServiceRecord & { category: "fuel" | "other" };
+export type ExpenseRecord = CostRecord & { category: "fuel" | "other" };
 
 export function isExpenseRecord(value: unknown): value is ExpenseRecord {
-  if (!isServiceRecord(value) || !("category" in value)) return false;
+  if (!isCostRecord(value) || !("category" in value)) return false;
   return value.category === "fuel" || value.category === "other";
 }
 

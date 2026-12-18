@@ -21,16 +21,24 @@ export type ServiceRecord = {
   note: string;
 };
 
-export function isServiceRecord(value: unknown): value is ServiceRecord {
+export type CostRecord = Pick<ServiceRecord, "id" | "date" | "amountCents"> &
+  Partial<Pick<ServiceRecord, "kind" | "mileage" | "note">>;
+
+export function isCostRecord(value: unknown): value is CostRecord {
   if (!value || typeof value !== "object") return false;
   const { id, date, kind, mileage, amountCents, note } = value as Partial<ServiceRecord>;
 
   return isCalendarDate(date) &&
     typeof id === "string" && id.length > 0 &&
-    typeof kind === "string" && kind.trim().length > 0 && kind.length <= 120 &&
-    typeof mileage === "number" && Number.isSafeInteger(mileage) && mileage >= 0 &&
+    (kind === undefined || (typeof kind === "string" && kind.length <= 120)) &&
+    (mileage === undefined || (typeof mileage === "number" && Number.isSafeInteger(mileage) && mileage >= 0)) &&
     typeof amountCents === "number" && Number.isSafeInteger(amountCents) && amountCents >= 0 &&
-    typeof note === "string" && note.length <= 1000;
+    (note === undefined || (typeof note === "string" && note.length <= 1000));
+}
+
+export function isServiceRecord(value: unknown): value is ServiceRecord {
+  return isCostRecord(value) && !!value.kind?.trim() &&
+    value.mileage !== undefined && value.note !== undefined;
 }
 
 export function parseServiceAmount(value: string) {
