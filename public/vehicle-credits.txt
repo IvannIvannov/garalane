@@ -1,0 +1,10 @@
+Ferrari 458 Italia by vicent091036
+https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Source geometry from the Three.js example
+https://github.com/mrdoob/three.js/blob/dev/examples/models/gltf/ferrari.glb
+https://github.com/mrdoob/three.js/issues/23089
+
+Adapted for GARALANE with reduced geometry, removed interior meshes, Meshopt compression, new exterior materials and lighting.

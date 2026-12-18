@@ -1,4 +1,9 @@
 .brand {
+    --blue: #527eb3;
+    --blue-light: #a7c6e5;
+    --ink: #181e23;
+    --paper: #f5f5f2;
+    font-family: system-ui, "Segoe UI", sans-serif;
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;

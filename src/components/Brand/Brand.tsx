@@ -15,7 +15,7 @@ export default function Brand({ locale, tone = "light" }: BrandProps) {
       href={`/${locale}`}
       className={styles.brand}
       data-tone={tone}
-      aria-label="GARALANE — Home"
+      aria-label={locale === "bg" ? "GARALANE — Начало" : "GARALANE — Home"}
     >
       <span className={styles.symbol} aria-hidden="true">
         <svg viewBox="0 0 38 38" fill="none">

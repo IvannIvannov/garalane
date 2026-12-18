@@ -30,6 +30,7 @@ export async function generateMetadata({
     title: t.metadata.title,
     description: t.metadata.description,
     applicationName: "GARALANE",
+    metadataBase: process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL) : undefined,
     alternates: {
       canonical: `/${locale}`,
       languages: {
@@ -37,10 +38,7 @@ export async function generateMetadata({
         en: "/en",
       },
     },
-    robots: {
-      index: false,
-      follow: false,
-    },
+    robots: { index: true, follow: true },
   };
 }
 

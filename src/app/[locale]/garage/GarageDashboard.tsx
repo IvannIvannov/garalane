@@ -6,7 +6,7 @@ import type { Locale } from "@/i18n/config";
 import { garageDashboard } from "@/i18n/garage-dashboard";
 import { vehicleText } from "@/i18n/vehicles";
 
-import GarageCarArt from "../GarageCarArt";
+import Image from "next/image";
 import MaintenanceReminders from "./MaintenanceReminders";
 import ServiceHistory from "./ServiceHistory";
 import VehicleDocuments from "./VehicleDocuments";
@@ -56,7 +56,7 @@ export default function GarageDashboard({
           <h2>{name}</h2>
           {vehicle.engine && <p className={styles.engineName}>{vehicle.engine.replace(/ · US EPA$/, " · " + common.usMarket)}</p>}
         </div>
-        <div className={styles.stageArt} aria-hidden="true"><GarageCarArt /></div>
+        <Image src="/detail.webp" alt="" fill sizes="(max-width: 800px) 100vw, 75vw" />
       </div>
       <dl className={styles.dashboardMetrics}>
         <div><dt>{t.mileage}</dt><dd>{mileage === null ? "—" : number.format(mileage) + " " + common.kilometers}</dd></div>
@@ -64,10 +64,14 @@ export default function GarageDashboard({
         <div data-attention={attention.length > 0}><dt>{t.attention}</dt><dd>{attention.length}</dd></div>
       </dl>
       <div className={styles.dashboardActions}>
-        <p>{attention[0]?.title ?? pendingReminders[0]?.title ?? t.none}</p>
+        {pendingReminders.length ? (
+          <button type="button" className={styles.nextTask} onClick={() => setSection("reminders")}>
+            {t.reminders} · {attention[0]?.title ?? pendingReminders[0].title} →
+          </button>
+        ) : <p>{t.none}</p>}
         <div className={styles.actions}>
           <button type="button" className={styles.secondary} disabled={locked} aria-label={common.edit + " — " + name} onClick={edit}>{common.edit}</button>
-          <button type="button" className={styles.secondary} disabled={locked} aria-label={common.remove + " — " + name} onClick={remove}>{common.remove}</button>
+          <button type="button" className={styles.remove} disabled={locked} aria-label={common.remove + " — " + name} onClick={remove}>{common.remove}</button>
         </div>
       </div>
       <div className={styles.dashboardSections}>

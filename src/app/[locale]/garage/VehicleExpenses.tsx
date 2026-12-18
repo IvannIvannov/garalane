@@ -111,9 +111,10 @@ export default function VehicleExpenses({ vehicle, locale }: { vehicle: Vehicle;
           <div className={styles.chartMonths} role="group" aria-label={t.chart}>
             {annual.months.map((item) => {
               const start = new Date(item.key + "-01");
+              const caption = shortMonth.format(start).replace(/\.$/, "");
               const label = monthLabel.format(start) + " · " + currency.format(item.total / 100);
               return (
-                <button key={item.key} type="button" aria-label={label} title={label}
+                <button key={item.key} type="button" aria-label={caption + " · " + label} title={label}
                   aria-pressed={month === item.key} onClick={() => setMonth(item.key)}>
                   <span className={styles.chartTrack}>
                     {categories.map((category) => (
@@ -121,7 +122,7 @@ export default function VehicleExpenses({ vehicle, locale }: { vehicle: Vehicle;
                         style={{ height: (item[category] / peak) * 100 + "%" }} />
                     ))}
                   </span>
-                  {shortMonth.format(start).replace(/\.$/, "")}
+                  {caption}
                 </button>
               );
             })}

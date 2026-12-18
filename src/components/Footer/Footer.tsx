@@ -12,7 +12,7 @@ type FooterProps = {
 };
 
 export default function Footer({ locale }: FooterProps) {
-  const { footer } = getSiteContent(locale);
+  const { footer, nav } = getSiteContent(locale);
 
   return (
     <footer className={styles.footer}>
@@ -29,12 +29,14 @@ export default function Footer({ locale }: FooterProps) {
 
             <Link href={`/${locale}#services`}>{footer.services}</Link>
 
+            <Link href={`/${locale}#business`}>{nav.business}</Link>
             <Link href={`/${locale}#about`}>{footer.about}</Link>
           </nav>
         </div>
 
         <div className={styles.bottom}>
           <span>{footer.description}</span>
+          <a href="/vehicle-credits.txt">{locale === "bg" ? "Автор на 3D модела" : "3D model credits"}</a>
           <span>{footer.copyright}</span>
         </div>
       </div>

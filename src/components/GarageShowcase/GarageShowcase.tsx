@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Brand from "@/components/Brand/Brand";
+import Image from "next/image";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -30,59 +30,6 @@ const serviceHistory = [
   { id: "brakes", mileage: 119200, price: 165 },
   { id: "inspection", mileage: 115400, price: 45 },
 ] as const;
-
-function VehicleIllustration() {
-  return (
-    <div className={styles.vehicleOutline} aria-hidden="true">
-      <svg viewBox="0 0 650 230" fill="none">
-        <path
-          d="M78 144 131 130 191 73Q209 57 243 57h166q31 0 50 19l63 56 52 14q20 5 24 24l5 19H48l5-24q4-16 25-21Z"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-        <path
-          d="m203 77-42 55h332l-47-51q-15-17-38-17H246q-28 0-43 13Z"
-          stroke="currentColor"
-          strokeWidth="1.4"
-        />
-        <path
-          d="M326 65v67M156 132h341M72 157h514"
-          stroke="currentColor"
-          strokeOpacity=".45"
-        />
-        <circle
-          cx="166"
-          cy="185"
-          r="34"
-          stroke="currentColor"
-          strokeWidth="3"
-        />
-        <circle
-          cx="492"
-          cy="185"
-          r="34"
-          stroke="currentColor"
-          strokeWidth="3"
-        />
-        <circle
-          cx="166"
-          cy="185"
-          r="19"
-          stroke="currentColor"
-          strokeOpacity=".5"
-        />
-        <circle
-          cx="492"
-          cy="185"
-          r="19"
-          stroke="currentColor"
-          strokeOpacity=".5"
-        />
-      </svg>
-    </div>
-  );
-}
 
 function ExpenseOverview({ locale, dictionary }: GarageShowcaseProps) {
   const t = dictionary.garage;
@@ -202,24 +149,7 @@ export default function GarageShowcase({
 
   return (
     <div className={styles.garageWindow}>
-      <aside className={styles.windowSidebar} aria-label={t.personalSpace}>
-        <Brand locale={locale} />
-
-        <div className={styles.sidebarNav}>
-          <span className={styles.sidebarActive}>{t.personalSpace}</span>
-          <span>{t.vehicles}</span>
-          <span>{t.maintenance}</span>
-          <span>{t.documents}</span>
-        </div>
-
-        <span className={styles.sidebarBottom}>{t.example}</span>
-      </aside>
-
       <div className={styles.windowMain}>
-        <div className={styles.windowHead}>
-          <span>{t.digitalGarage}</span>
-        </div>
-
         <div className={styles.windowTitle}>
           <div>
             <span className={styles.windowLabel}>{t.myVehicle}</span>
@@ -244,7 +174,7 @@ export default function GarageShowcase({
           </div>
 
 
-          <VehicleIllustration />
+          <Image src="/interior.webp" alt="" fill sizes="(max-width: 800px) 90vw, 42vw" />
         </div>
 
         <div className={styles.garageTabs} role="tablist" aria-label={t.openTab}>

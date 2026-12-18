@@ -20,6 +20,7 @@ export async function generateMetadata({ params }: GaragePageProps): Promise<Met
   return {
     title: `${vehicleText[locale].title} | GARALANE`,
     description: vehicleText[locale].description,
+    robots: { index: false, follow: false },
     alternates: {
       canonical: `/${locale}/garage`,
       languages: { bg: "/bg/garage", en: "/en/garage" },
@@ -35,7 +36,7 @@ export default async function GaragePage({ params }: GaragePageProps) {
   return (
     <>
       <Header locale={locale} />
-      <main className={styles.main}>
+      <main id="main" className={styles.main}>
         <VehicleGarage locale={locale} />
         <p className={styles.storage}>{t.storage}</p>
       </main>

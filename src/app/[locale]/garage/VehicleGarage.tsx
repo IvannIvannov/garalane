@@ -8,7 +8,7 @@ import { vehicleText } from "@/i18n/vehicles";
 
 import styles from "./garage.module.css";
 import VehicleFields from "./VehicleFields";
-import GarageCarArt from "../GarageCarArt";
+import Image from "next/image";
 import GarageDashboard from "./GarageDashboard";
 import GarageBackup from "./GarageBackup";
 import {
@@ -114,7 +114,7 @@ export default function VehicleGarage({ locale }: { locale: Locale }) {
       <div className={styles.garageToolbar}>
         <h1>{t.title}</h1>
         {editor === null && (
-          <button className={styles.garageAdd} type="button" onClick={() => openEditor("new")} disabled={pending}>
+          <button className="action" type="button" onClick={() => openEditor("new")} disabled={pending}>
             <span aria-hidden="true">+</span> {t.add}
           </button>
         )}
@@ -134,7 +134,7 @@ export default function VehicleGarage({ locale }: { locale: Locale }) {
       {selected ? (
         <div className={styles.garageLayout}>
           <aside className={styles.fleet}>
-            <h2>{dashboard.fleet}</h2>
+            <h2>{dashboard.fleet}<span>{vehicles.length}</span></h2>
             <ul>
               {vehicles.map((vehicle) => (
                 <li key={vehicle.id}>
@@ -150,10 +150,10 @@ export default function VehicleGarage({ locale }: { locale: Locale }) {
           <GarageDashboard key={selected.id} vehicle={selected} locale={locale} locked={pending || editor !== null}
             edit={() => openEditor(selected)} remove={() => remove(selected)} />
         </div>
-      ) : (
+      ) : !editor && (
         <div className={styles.garageEmpty}>
           <div className={styles.emptyCopy}><h2>{dashboard.emptyTitle}</h2><p>{dashboard.emptyCopy}</p></div>
-          <div className={styles.stageArt} aria-hidden="true"><GarageCarArt /></div>
+          <Image src="/hero.webp" alt="" fill sizes="(max-width: 620px) 155vw, 100vw" />
         </div>
       )}
       <GarageBackup locale={locale} hasVehicles={vehicles.length > 0} disabled={pending || editor !== null} />

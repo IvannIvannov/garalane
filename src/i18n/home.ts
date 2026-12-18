@@ -1,178 +1,76 @@
 import type { Locale } from "./config";
 
 const homeContent = {
-  bg: {
-    hero: {
-      eyebrow: "ЕДНО МЯСТО ЗА ТВОЯ АВТОМОБИЛ",
-      lineOne: "Всичко за",
-      lineTwo: "колата ти.",
-      lineThree: "По твоя начин.",
-      description:
-        "Твоят автомобилен свят, подреден на едно място. Управлявай разходите, следи обслужванията и откривай подходящите услуги.",
-      primary: "Разгледай гаража",
-      secondary: "Автомобилни услуги",
-      note: "Платформата е в процес на разработка.",
-    },
-    intro: {
-      eyebrow: "ЗАЩО GARALANE",
-      lineOne: "Автомобилът ти има история.",
-      lineTwo: "Дай ѝ място.",
-      description:
-        "Зареждания, ремонти, важни дати и документи. Информацията, която досега е била на различни места, вече може да има един дом.",
-    },
-    garage: {
-      eyebrow: "ДИГИТАЛЕН ГАРАЖ",
-      lineOne: "Твоят автомобил.",
-      lineTwo: "Всичко под контрол.",
-      description:
-        "Един по-ясен поглед към автомобила ти — от последното зареждане до следващото обслужване.",
-      note: "Интерактивен пример с демонстрационни данни.",
-    },
-    benefits: {
-      eyebrow: "СЪЗДАДЕН ЗА ЕЖЕДНЕВИЕТО",
-      lineOne: "По-малко хаос.",
-      lineTwo: "Повече яснота.",
-      items: [
-        {
-          number: "01",
-          title: "Твоят личен гараж",
-          description:
-            "Организирай информацията за автомобилите си в едно пространство.",
-        },
-        {
-          number: "02",
-          title: "Разходи без догадки",
-          description:
-            "Проследявай колко харчиш за гориво, ремонти и поддръжка.",
-        },
-        {
-          number: "03",
-          title: "История, която остава",
-          description: "Преглеждай извършените обслужвания и важните събития.",
-        },
-      ],
-    },
-    services: {
-      eyebrow: "АВТОМОБИЛНИ УСЛУГИ",
-      lineOne: "Грижата за колата.",
-      lineTwo: "На една ръка разстояние.",
-      description:
-        "Откривай места и специалисти според нуждите на автомобила си. Разработваме каталог, който да прави избора по-лесен.",
-      items: [
-        {
-          number: "01",
-          title: "Автосервизи",
-          description: "Поддръжка и ремонти",
-        },
-        {
-          number: "02",
-          title: "Автомивки",
-          description: "Почистване и грижа",
-        },
-        {
-          number: "03",
-          title: "Детайлинг",
-          description: "Професионална грижа",
-        },
-        {
-          number: "04",
-          title: "Части и аксесоари",
-          description: "Всичко необходимо",
-        },
-      ],
-      note: "Каталогът с услуги е в процес на разработка.",
-    },
-    closing: {
-      lineOne: "Твоят автомобил.",
-      lineTwo: "Твоят начин.",
-      action: "Обратно към началото",
-    },
-  },
   en: {
     hero: {
-      eyebrow: "ONE PLACE FOR YOUR CAR",
-      lineOne: "Everything for",
-      lineTwo: "your car.",
-      lineThree: "Your way.",
-      description:
-        "Your automotive world, organized in one place. Manage expenses, follow maintenance history, and discover the services you need.",
-      primary: "Explore the garage",
-      secondary: "Automotive services",
-      note: "The platform is currently in development.",
-    },
-    intro: {
-      eyebrow: "WHY GARALANE",
-      lineOne: "Your car has a story.",
-      lineTwo: "Give it a place.",
-      description:
-        "Fuel stops, repairs, important dates, and documents. Information that used to live in different places can finally have one home.",
-    },
-    garage: {
-      eyebrow: "DIGITAL GARAGE",
-      lineOne: "Your vehicle.",
-      lineTwo: "Everything in control.",
-      description:
-        "A clearer view of your car — from your last fuel stop to the next maintenance appointment.",
-      note: "Interactive preview with sample data.",
-    },
-    benefits: {
-      eyebrow: "BUILT FOR EVERYDAY LIFE",
-      lineOne: "Less chaos.",
-      lineTwo: "More clarity.",
-      items: [
-        {
-          number: "01",
-          title: "Your personal garage",
-          description:
-            "Keep information about your vehicles organized in one space.",
-        },
-        {
-          number: "02",
-          title: "Know what you spend",
-          description: "Track fuel, repairs, and maintenance expenses.",
-        },
-        {
-          number: "03",
-          title: "A history that stays",
-          description:
-            "Review completed services and important vehicle events.",
-        },
-      ],
+      eyebrow: "Digital automotive platform",
+      title: "Your car.", accent: "Your way.",
+      description: "Track expenses, service history and upcoming maintenance in your personal digital garage.",
+      primary: "Open my garage", secondary: "Explore services",
+      keyboard: "Use left and right arrows to rotate. Press Home to reset.",
+      drag: "Drag to rotate", previous: "Previous view", next: "Next view", scroll: "Scroll to explore",
+      views: ["Silver convertible overlooking the mountains", "Sculpted headlight and front wing", "View of the road from the cockpit"],
     },
     services: {
-      eyebrow: "AUTOMOTIVE SERVICES",
-      lineOne: "Better care for your car.",
-      lineTwo: "Easier to find.",
-      description:
-        "Discover businesses and specialists for your car. We're building a directory to make finding the right service easier.",
+      label: "Automotive services", title: "Find the right hands for your car.",
+      description: "We’re building a directory where drivers can find local specialists by the work they need done.",
+      status: "Directory in development",
       items: [
-        {
-          number: "01",
-          title: "Repair shops",
-          description: "Maintenance and repairs",
-        },
-        {
-          number: "02",
-          title: "Car washes",
-          description: "Cleaning and care",
-        },
-        {
-          number: "03",
-          title: "Detailing",
-          description: "Professional care",
-        },
-        {
-          number: "04",
-          title: "Parts and accessories",
-          description: "Everything you need",
-        },
+        ["Repair shops & service centers", "Routine servicing, diagnostics, mechanical and electrical repairs."],
+        ["Car washes & detailing", "From a quick exterior wash to paint correction and interior care."],
+        ["Tires & wheels", "Seasonal tire changes, balancing, wheel alignment and storage."],
+        ["Parts & accessories", "Local suppliers of replacement parts, fluids and accessories."],
+        ["Specialist services", "Auto glass, bodywork, upholstery and roadside assistance."],
       ],
-      note: "The services directory is under development.",
+      business: "For businesses", businessTitle: "Put your business on the local map.",
+      businessCopy: "Planned business profiles will let you show what you work on, where you’re based and how drivers can reach you. Listings are not open yet.",
     },
-    closing: {
-      lineOne: "Your car.",
-      lineTwo: "Your way.",
-      action: "Back to top",
+    garage: {
+      label: "Digital garage", title: "Every kilometer has a history.",
+      description: "Add each car once. Keep the details you’ll need at your next service close at hand.",
+      items: ["Log fuel, repairs and other expenses by month and year.", "Record servicing dates, mileage, costs and notes.", "Track document expiry and set reminders by date or mileage."],
+      note: "Interactive preview with sample data",
+    },
+    about: {
+      label: "About GARALANE", title: "From the driver’s seat to the workshop.",
+      description: "GARALANE brings the records you keep about your car closer to the people who care for it. The garage is available now. Your data stays in this browser, and you can export a backup to take it with you.",
+      note: "The platform is still in development.", back: "Back to top",
+    },
+  },
+  bg: {
+    hero: {
+      eyebrow: "Дигитална платформа за автомобили",
+      title: "Твоята кола.", accent: "Твоят начин.",
+      description: "Следи разходите, сервизната история и предстоящите обслужвания в личния си дигитален гараж.",
+      primary: "Отвори гаража", secondary: "Виж услугите",
+      keyboard: "Използвай стрелките наляво и надясно за завъртане и Home за връщане към началния изглед.",
+      drag: "Завърти с плъзгане", previous: "Предишен изглед", next: "Следващ изглед", scroll: "Разгледай надолу",
+      views: ["Сребрист кабриолет с гледка към планините", "Детайл от фара и предния калник", "Поглед към пътя от шофьорското място"],
+    },
+    services: {
+      label: "Автомобилни услуги", title: "Намери точния специалист.",
+      description: "Разработваме каталог, в който ще можеш да намериш специалист наблизо според нуждите на автомобила си.",
+      status: "Каталогът е в разработка",
+      items: [
+        ["Автосервизи и сервизни центрове", "Периодично обслужване, диагностика и ремонт на механични и електрически системи."],
+        ["Автомивки и детайлинг", "От бързо външно измиване до полиране и грижа за салона."],
+        ["Гуми и джанти", "Сезонна смяна на гуми, баланс, реглаж и съхранение."],
+        ["Части и аксесоари", "Магазини за резервни части, консумативи и аксесоари."],
+        ["Специализирани услуги", "Автостъкла, тенекеджийски услуги, тапицерия и пътна помощ."],
+      ],
+      business: "За бизнеса", businessTitle: "Покажи на шофьорите какво предлагаш.",
+      businessCopy: "Подготвяме бизнес профили, в които ще можеш да представиш услугите си, адреса и начините за връзка. Регистрацията все още не е отворена.",
+    },
+    garage: {
+      label: "Дигитален гараж", title: "Всеки километър има история.",
+      description: "Добави автомобилите си и запази за всеки от тях информацията, която ще ти трябва при следващото обслужване.",
+      items: ["Следи разходите за гориво, ремонти и поддръжка по месеци и години.", "Записвай дата, пробег, сума и бележки за всяко обслужване.", "Следи валидността на документите и добавяй напомняния по дата или пробег."],
+      note: "Интерактивен пример с демонстрационни данни",
+    },
+    about: {
+      label: "За GARALANE", title: "От шофьорското място до сервиза.",
+      description: "GARALANE цели да свърже шофьорите с хората, които се грижат за колите им. Личният гараж вече е достъпен. Данните се пазят в този браузър и можеш да ги пренесеш чрез архив.",
+      note: "Платформата е в процес на разработка.", back: "Към началото",
     },
   },
 } as const;
