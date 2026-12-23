@@ -1,4 +1,3 @@
-import { deleteDocumentAttachments } from "./document-attachments";
 import { isVehicleDocument, type VehicleDocument } from "./vehicle-document";
 import { isMaintenanceReminder, type MaintenanceReminder } from "./maintenance-reminder";
 import { isExpenseRecord, type ExpenseRecord } from "./expense-record";
@@ -131,6 +130,7 @@ export async function updateVehicles(update: (vehicles: Vehicle[]) => Vehicle[] 
     save(next);
     if (removed.length) {
       try {
+        const { deleteDocumentAttachments } = await import("./document-attachments");
         await deleteDocumentAttachments(removed);
       } catch (error) {
         rollback();

@@ -1,18 +1,19 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { lazy, Suspense, useMemo, useState, type FormEvent } from "react";
 
 import type { Locale } from "@/i18n/config";
 import { serviceHistoryText } from "@/i18n/service-history";
 import { vehicleText } from "@/i18n/vehicles";
 
-import GarageDate from "./GarageDate";
 import GarageDialog from "./GarageDialog";
 import GarageIcon from "./GarageIcon";
 import { GarageEmpty, RecordTable } from "./GarageRecords";
 import styles from "./garage.module.css";
 import { isServiceRecord, parseServiceAmount, type ServiceRecord } from "./service-record";
 import { updateVehicles, type Vehicle } from "./vehicle-storage";
+
+const GarageDate = lazy(() => import("./GarageDate"));
 
 export default function ServiceHistory({ vehicle, locale }: { vehicle: Vehicle; locale: Locale }) {
   const t = serviceHistoryText[locale];
@@ -21,7 +22,9 @@ export default function ServiceHistory({ vehicle, locale }: { vehicle: Vehicle; 
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const existing = editor === "new" ? null : editor;
-  const records = (vehicle.serviceHistory ?? []).toSorted((a, b) => b.date.localeCompare(a.date));
+  const records = useMemo(() =>
+    (vehicle.serviceHistory ?? []).toSorted((a, b) => b.date.localeCompare(a.date)),
+  [vehicle.serviceHistory]);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   const number = new Intl.NumberFormat(locale);
   const currency = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" });
@@ -84,20 +87,22 @@ export default function ServiceHistory({ vehicle, locale }: { vehicle: Vehicle; 
       <div className={styles.historyBody}>
         {editor !== null && (
           <GarageDialog title={existing ? t.edit : t.add} pending={pending} onClose={() => openEditor(null)}>
-            <form className={styles.editor} onSubmit={save} aria-label={existing ? t.edit : t.add}>
-              <div className={styles.fields}>
-                <GarageDate label={t.date} name="date" locale={locale} defaultValue={existing?.date} required disabled={pending} />
-                <label>{t.kind}<input name="kind" defaultValue={existing?.kind} maxLength={120} required disabled={pending} /></label>
-                <label>{t.mileage}<input name="mileage" type="number" min={0} step={1} defaultValue={existing?.mileage} required disabled={pending} /></label>
-                <label>{t.amount}<input name="amount" inputMode="decimal" defaultValue={existing ? (existing.amountCents / 100).toFixed(2) : ""} required disabled={pending} /></label>
-                <label className={styles.historyNote}>{t.note}<textarea name="note" defaultValue={existing?.note} maxLength={1000} rows={3} disabled={pending} /></label>
-              </div>
-              {error && <p role="alert" className={styles.error}>{error}</p>}
-              <div className={styles.actions}>
-                <button type="button" className={styles.secondary} disabled={pending} onClick={() => openEditor(null)}>{common.cancel}</button>
-                <button className={styles.primary} disabled={pending}>{common.save}</button>
-              </div>
-            </form>
+            <Suspense fallback={<p className={styles.formLoading} role="status">{common.loading}</p>}>
+              <form className={styles.editor} onSubmit={save} aria-label={existing ? t.edit : t.add}>
+                <div className={styles.fields}>
+                  <GarageDate label={t.date} name="date" locale={locale} defaultValue={existing?.date} required disabled={pending} />
+                  <label>{t.kind}<input name="kind" defaultValue={existing?.kind} maxLength={120} required disabled={pending} /></label>
+                  <label>{t.mileage}<input name="mileage" type="number" min={0} step={1} defaultValue={existing?.mileage} required disabled={pending} /></label>
+                  <label>{t.amount}<input name="amount" inputMode="decimal" defaultValue={existing ? (existing.amountCents / 100).toFixed(2) : ""} required disabled={pending} /></label>
+                  <label className={styles.historyNote}>{t.note}<textarea name="note" defaultValue={existing?.note} maxLength={1000} rows={3} disabled={pending} /></label>
+                </div>
+                {error && <p role="alert" className={styles.error}>{error}</p>}
+                <div className={styles.actions}>
+                  <button type="button" className={styles.secondary} disabled={pending} onClick={() => openEditor(null)}>{common.cancel}</button>
+                  <button className={styles.primary} disabled={pending}>{common.save}</button>
+                </div>
+              </form>
+            </Suspense>
           </GarageDialog>
         )}
         {editor === null && error && <p role="alert" className={styles.error}>{error}</p>}

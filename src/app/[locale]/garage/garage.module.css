@@ -13,21 +13,34 @@
   --blue-wash: #e9f0f6;
   --danger: #a32020;
   --panel-pad: clamp(16px, 2.45vw, 36px);
+  --overview-header: 118px;
+  --overview-metrics: 76px;
+  --garage-tab: 56px;
   background: var(--wash);
   color: var(--ink);
 }
 
 .main {
   width: var(--container);
-  min-height: 74vh;
+  min-height: calc(100svh - 87px);
   margin: auto;
   padding-block: clamp(30px, 4vw, 68px) clamp(54px, 6vw, 96px);
   font-variant-numeric: tabular-nums;
 }
 
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(22px, 3vw, 44px); }
+.unavailable, .panelLoading, .formLoading {
+  display: grid;
+  align-content: center;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.unavailable { padding: var(--panel-pad); border: 1px solid var(--line); background: var(--paper); }
+.panelLoading { min-height: 150px; }
+.formLoading { min-height: 230px; padding: 22px var(--panel-pad); }
 .storage { margin-top: 12px; color: var(--muted); font-size: .82rem; }
-.garageToolbar, .panelBar, .serviceRecord, .fleet h2, .stageActions, .actions {
+.garageToolbar, .panelBar, .serviceRecord, .fleet h2, .overviewActions, .actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -83,75 +96,54 @@
 .fleetList button small { color: var(--muted); font-size: .78rem; }
 .fleetDropdown { display: none; }
 .dashboard { min-width: 0; }
-.overview, .garageEmpty { border-radius: 4px; background: var(--graphite); color: white; }
-.stage, .garageEmpty {
-  display: grid;
-  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
-  align-items: center;
+.overview, .garageEmpty {
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--paper);
 }
 
-.stage { min-height: 240px; }
-.stageText, .emptyCopy { padding: var(--panel-pad); padding-right: 0; min-width: 0; }
-.garageEmpty { min-height: clamp(285px, 31vw, 500px); }
-.garageEmpty .emptyCopy { padding-left: clamp(24px, 4vw, 60px); }
-.stage h2, .garageEmpty h2 {
-  font-size: clamp(1.95rem, 3.75vw, 4.1rem);
-  font-weight: 680;
-  letter-spacing: -.06em;
-  line-height: 1.04;
+.overviewHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  min-height: var(--overview-header);
+  padding: 14px var(--panel-pad);
+}
+
+.vehicleInfo { min-width: 0; flex: 1 1 225px; }
+.vehicleInfo h2, .garageEmpty h2 {
+  font-size: clamp(1.45rem, 2.65vw, 2.2rem);
+  font-weight: 720;
+  letter-spacing: -.052em;
   overflow-wrap: anywhere;
 }
-
-.vehicleSpecs { color: var(--lime); font-size: .83rem; font-weight: 720; margin-bottom: 11px; }
-.engineName, .emptyCopy p { margin-top: 12px; color: var(--dark-copy); font-size: .9rem; overflow-wrap: anywhere; }
-.emptyCopy p { max-width: 36ch; line-height: 1.7; }
-.stageActions { justify-content: flex-start; gap: 9px 16px; margin-top: 22px; }
-.stageActions .secondary { border-color: #798896; color: white; }
-.stageActions .secondary:hover:enabled { border-color: var(--lime); background: #25303a; }
+.vehicleSpecs { color: var(--accent-ink); font-size: .84rem; font-weight: 720; margin-top: 5px; }
+.engineName, .garageEmpty p { margin-top: 3px; color: var(--muted); font-size: .86rem; overflow-wrap: anywhere; }
+.garageEmpty { padding: 24px var(--panel-pad); }
+.garageEmpty p { max-width: 60ch; margin-top: 8px; }
+.overviewActions { justify-content: flex-start; gap: 8px 14px; }
 .remove, .nextTask, .textAction { border: 0; background: transparent; padding: 8px 0; font-weight: 720; overflow-wrap: anywhere; }
-.remove { min-height: 44px; color: var(--dark-copy); font-size: .86rem; }
-.remove:hover:enabled { color: #ffb6b6; }
-.concept {
-  align-self: stretch;
-  min-width: 0;
-  margin: 0;
-  display: grid;
-  align-content: center;
-  padding: 5px 16px 31px 0;
-  position: relative;
-}
-
-.conceptView {
-  position: relative;
-  aspect-ratio: 1319 / 795;
-  background: url("/assembled.webp") center / contain no-repeat;
-  mask-image: linear-gradient(90deg, transparent, black 8%, black 97%, transparent);
-}
-.conceptView:has(canvas[data-rendered]) { background: none; }
-.conceptCanvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
-
-.concept figcaption {
-  position: absolute;
-  right: max(16px, var(--panel-pad));
-  bottom: 11px;
-  color: var(--dark-copy);
-  font-size: .72rem;
-  text-align: right;
-}
+.remove { min-height: 44px; color: var(--muted); font-size: .86rem; }
+.remove:hover:enabled { color: var(--danger); }
 
 .dashboardMetrics {
+  min-height: var(--overview-metrics);
   display: grid;
+  align-items: stretch;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--dark-line);
-  padding-block: 17px;
+  border-top: 1px solid var(--line);
+  padding-block: 11px;
+  background: #f3f6f8;
 }
-.dashboardMetrics div { padding: 0 var(--panel-pad); overflow-wrap: anywhere; }
-.dashboardMetrics div + div { border-left: 1px solid var(--dark-line); }
-.dashboardMetrics dt { color: var(--dark-copy); font-size: .78rem; }
-.dashboardMetrics dd { margin-top: 3px; font-size: clamp(1rem, 2.4vw, 2rem); font-weight: 720; letter-spacing: -.05em; }
-.dashboardMetrics [data-attention="true"] dd { color: #f5caa7; }
+.dashboardMetrics div { display: grid; align-content: center; padding: 0 var(--panel-pad); overflow-wrap: anywhere; }
+.dashboardMetrics div + div { border-left: 1px solid var(--line); }
+.dashboardMetrics dt { color: var(--muted); font-size: .78rem; }
+.dashboardMetrics dd { margin-top: 2px; font-size: clamp(1rem, 1.8vw, 1.6rem); font-weight: 720; letter-spacing: -.045em; }
+.dashboardMetrics [data-attention="true"] dd { color: #8c4b1f; }
 
-.dashboardActions { padding-block: 11px 15px; color: var(--muted); font-size: .86rem; }
+.dashboardActions { min-height: 50px; display: grid; align-items: center; padding-block: 7px; color: var(--muted); font-size: .86rem; }
 .dashboardActions p, .nextTask { display: flex; align-items: center; gap: 8px; }
 .dashboardActions svg, .primary svg, .secondary svg { flex: 0 0 auto; width: 18px; height: 18px; }
 .nextTask { color: var(--accent-ink); text-align: left; }
@@ -164,13 +156,13 @@
   border-bottom: 1px solid var(--line);
   background: #fcfdfd;
 }
-.sectionPicker button {
+.sectionPicker :is(button, .skeletonTab) {
   display: flex;
   gap: 7px;
   align-items: center;
   justify-content: center;
   min-width: 0;
-  min-height: 56px;
+  min-height: var(--garage-tab);
   padding: 9px 4px;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -181,11 +173,39 @@
   overflow-wrap: anywhere;
 }
 .sectionPicker svg { flex: 0 0 auto; width: 17px; height: 17px; }
-.sectionPicker button + button { border-left: 1px solid var(--line); }
+.sectionPicker :is(button, .skeletonTab) + :is(button, .skeletonTab) { border-left: 1px solid var(--line); }
 .sectionPicker button[aria-selected="true"] { border-bottom-color: #52779a; color: var(--ink); background: var(--blue-wash); }
 .sectionPicker button:hover { color: var(--accent-ink); background: var(--blue-wash); }
 .sectionPicker button:focus-visible { outline-offset: -4px; }
 .dashboardPanel { padding: var(--panel-pad); min-width: 0; }
+.skeletonLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skeletonLine, .skeletonVehicle, .skeletonButton {
+  display: block;
+  background: #e4ebf0;
+  border-radius: 3px;
+  min-width: 0;
+}
+.skeletonLine { width: min(100%, 94px); height: 9px; }
+.fleetSkeleton { padding-top: 16px; }
+.fleetSkeleton .skeletonVehicle { height: 54px; margin-top: 25px; }
+.skeletonName { display: grid; gap: 10px; width: min(45%, 245px); }
+.skeletonName .skeletonLine:first-child { width: 100%; height: 21px; }
+.skeletonButton { width: 80px; height: 38px; }
+.skeletonMetric { gap: 8px; }
+.skeletonMetric .skeletonLine:last-child { height: 16px; width: min(100%, 65px); }
+.dashboardActions .skeletonLine { width: min(68%, 175px); }
+.skeletonTab .skeletonLine { width: 52%; }
+.skeletonRecords { min-height: 150px; display: grid; align-content: center; gap: 15px; }
+.skeletonRecords .skeletonLine { width: 88%; }
+.skeletonRecords .skeletonLine:first-child { height: 18px; width: 33%; }
+.skeletonRecords .skeletonLine:last-child { width: 65%; }
 .panelHeading, .dialogHeading h2 { font-size: clamp(1.42rem, 2.4vw, 2.05rem); font-weight: 720; }
 .history { min-width: 0; }
 .historyBody { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 22px; margin-top: 22px; }
@@ -470,26 +490,23 @@
   .garageLayout { grid-template-columns: minmax(0, 1fr); }
   .fleetList { display: none; }
   .fleetDropdown { display: block; }
+  .fleetSkeleton { padding-top: 4px; }
+  .fleetSkeleton .skeletonVehicle { height: 46px; margin-top: 14px; }
+}
+@media (max-width: 760px) {
+  .main { min-height: calc(100svh - 72px); }
 }
 @media (max-width: 620px) {
+  .page { --overview-header: 156px; --overview-metrics: 85px; --garage-tab: 44px; }
   .garageToolbar p { font-size: .9rem; }
-  .stage, .garageEmpty {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-  }
-  .stageText, .emptyCopy { padding: 20px 16px 0; }
-  .garageEmpty .emptyCopy { padding-left: 16px; }
-  .concept { padding: 0 4px 25px; }
-  .conceptView { margin: -4% auto; width: min(100%, 425px); }
-  .concept figcaption { bottom: 8px; }
+  .skeletonName { width: 100%; }
+  .overviewHeader { gap: 8px; }
   .dashboardMetrics div { padding-inline: 8px; }
   .dashboardMetrics dt { font-size: .70rem; }
   .dashboardMetrics dd { font-size: clamp(1rem, 4vw, 1.5rem); }
   .sectionPicker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sectionPicker button { min-height: 44px; }
-  .sectionPicker button:nth-child(odd) { border-left: none; }
-  .sectionPicker button:nth-child(-n+2) { border-top: none; }
-  .sectionPicker button:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .sectionPicker :is(button, .skeletonTab):nth-child(odd) { border-left: none; }
+  .sectionPicker :is(button, .skeletonTab):nth-child(n+3) { border-top: 1px solid var(--line); }
   .fields { grid-template-columns: minmax(0, 1fr); }
   .recordTable, .recordTable tbody { display: block; }
   .recordTable thead, .mobileHeader { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

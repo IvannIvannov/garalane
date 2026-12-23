@@ -1,17 +1,13 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { lazy, memo, Suspense, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 
 import type { Locale } from "@/i18n/config";
 import { garageDashboard } from "@/i18n/garage-dashboard";
 import { vehicleText } from "@/i18n/vehicles";
 
-import GarageConcept from "./GarageConcept";
 import GarageIcon from "./GarageIcon";
-import MaintenanceReminders from "./MaintenanceReminders";
 import ServiceHistory from "./ServiceHistory";
-import VehicleDocuments from "./VehicleDocuments";
-import VehicleExpenses from "./VehicleExpenses";
 import { getMonthlyExpenses } from "./expense-record";
 import styles from "./garage.module.css";
 import { reminderStatus } from "./maintenance-reminder";
@@ -19,40 +15,56 @@ import { localDate } from "./service-record";
 import { recordedMileage, type Vehicle } from "./vehicle-storage";
 
 const sections = [
-  ["service", ServiceHistory],
-  ["expenses", VehicleExpenses],
-  ["reminders", MaintenanceReminders],
-  ["documents", VehicleDocuments],
+  ["service", memo(ServiceHistory)],
+  ["expenses", memo(lazy(() => import("./VehicleExpenses")))],
+  ["reminders", memo(lazy(() => import("./MaintenanceReminders")))],
+  ["documents", memo(lazy(() => import("./VehicleDocuments")))],
 ] as const;
+type Section = (typeof sections)[number][0];
 
-export default function GarageDashboard({
+export default memo(function GarageDashboard({
   vehicle, locale, locked, edit, remove,
 }: {
   vehicle: Vehicle;
   locale: Locale;
   locked: boolean;
-  edit: () => void;
-  remove: () => void;
+  edit: (vehicle: Vehicle) => void;
+  remove: (vehicle: Vehicle) => void;
 }) {
-  const [section, setSection] = useState<(typeof sections)[number][0]>("service");
+  const [{ section, visited, vehicleId }, setTabs] = useState(() => ({
+    section: "service" as Section,
+    visited: new Set<Section>(["service"]),
+    vehicleId: vehicle.id,
+  }));
   const tabsId = useId();
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const t = garageDashboard[locale];
   const common = vehicleText[locale];
   const today = localDate();
-  const mileage = recordedMileage(vehicle);
-  const number = new Intl.NumberFormat(locale);
-  const currency = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
-  const monthly = getMonthlyExpenses(vehicle.expenses ?? [], vehicle.serviceHistory ?? [], today.slice(0, 7));
-  const pendingReminders = (vehicle.reminders ?? []).filter((reminder) => !reminder.completed);
-  const attention = pendingReminders.filter((reminder) => {
-    const status = reminderStatus(reminder, today, mileage);
-    return status === "due" || status === "overdue";
-  });
+  const { mileage, monthly, pendingReminders, attention } = useMemo(() => {
+    const mileage = recordedMileage(vehicle);
+    const monthly = getMonthlyExpenses(vehicle.expenses ?? [], vehicle.serviceHistory ?? [], today.slice(0, 7), { includeEntries: false });
+    const pendingReminders = (vehicle.reminders ?? []).filter((reminder) => !reminder.completed);
+    const attention = pendingReminders.filter((reminder) => {
+      const status = reminderStatus(reminder, today, mileage);
+      return status === "due" || status === "overdue";
+    });
+    return { mileage, monthly, pendingReminders, attention };
+  }, [vehicle, today]);
+  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  const currency = useMemo(() => new Intl.NumberFormat(locale, {
+    style: "currency", currency: "EUR", maximumFractionDigits: 2,
+  }), [locale]);
   const name = vehicle.make + " " + vehicle.model;
 
   function selectTab(index: number) {
-    setSection(sections[index][0]);
+    const next = sections[index][0];
+    setTabs((previous) => {
+      if (previous.section === next && previous.vehicleId === vehicle.id) return previous;
+      const visited = previous.vehicleId === vehicle.id ? new Set(previous.visited) : new Set([previous.section]);
+      visited.add(next);
+      return { section: next, visited, vehicleId: vehicle.id };
+    });
     tabs.current[index]?.focus();
   }
 
@@ -72,27 +84,28 @@ export default function GarageDashboard({
   return (
     <div className={styles.dashboard}>
       <section className={styles.overview} aria-label={name}>
-      <div className={styles.stage}>
-        <div className={styles.stageText}>
-          <p className={styles.vehicleSpecs}>{vehicle.year}{vehicle.fuel && " · " + common.fuels[vehicle.fuel]}</p>
-          <h2>{name}</h2>
-          {vehicle.engine && <p className={styles.engineName}>{vehicle.engine.replace(/ · US EPA$/, " · " + common.usMarket)}</p>}
-          <div className={styles.stageActions}>
-            <button type="button" className={styles.secondary} disabled={locked} aria-label={common.edit + " — " + name} onClick={edit}>
+        <div className={styles.overviewHeader}>
+          <div className={styles.vehicleInfo}>
+            <h2>{name}</h2>
+            <p className={styles.vehicleSpecs}>{vehicle.year}{vehicle.fuel && " · " + common.fuels[vehicle.fuel]}</p>
+            {vehicle.engine && <p className={styles.engineName}>{vehicle.engine.replace(/ · US EPA$/, " · " + common.usMarket)}</p>}
+          </div>
+          <div className={styles.overviewActions}>
+            <button type="button" className={styles.secondary} disabled={locked} aria-label={common.edit + " — " + name}
+              onClick={() => edit(vehicle)}>
               <GarageIcon name="edit" />{common.edit}
             </button>
-            <button type="button" className={styles.remove} disabled={locked} aria-label={common.remove + " — " + name} onClick={remove}>
+            <button type="button" className={styles.remove} disabled={locked} aria-label={common.remove + " — " + name}
+              onClick={() => remove(vehicle)}>
               {common.remove}
             </button>
           </div>
         </div>
-        <GarageConcept caption={t.concept} />
-      </div>
-      <dl className={styles.dashboardMetrics}>
-        <div><dt>{t.mileage}</dt><dd>{mileage === null ? "—" : number.format(mileage) + " " + common.kilometers}</dd></div>
-        <div><dt>{t.spending}</dt><dd>{currency.format(monthly.total / 100)}</dd></div>
-        <div data-attention={attention.length > 0}><dt>{t.attention}</dt><dd>{attention.length}</dd></div>
-      </dl>
+        <dl className={styles.dashboardMetrics}>
+          <div><dt>{t.mileage}</dt><dd>{mileage === null ? "—" : number.format(mileage) + " " + common.kilometers}</dd></div>
+          <div><dt>{t.spending}</dt><dd>{currency.format(monthly.total / 100)}</dd></div>
+          <div data-attention={attention.length > 0}><dt>{t.attention}</dt><dd>{attention.length}</dd></div>
+        </dl>
       </section>
       <div className={styles.dashboardActions}>
         {pendingReminders.length ? (
@@ -110,7 +123,7 @@ export default function GarageDashboard({
               aria-selected={section === key} aria-controls={tabsId + "-panel-" + key}
               tabIndex={section === key ? 0 : -1}
               ref={(element) => { tabs.current[index] = element; }}
-              onClick={() => setSection(key)} onKeyDown={(event) => navigateTabs(event, index)}>
+              onClick={() => selectTab(index)} onKeyDown={(event) => navigateTabs(event, index)}>
               <GarageIcon name={key} />{t[key]}
             </button>
           ))}
@@ -118,10 +131,14 @@ export default function GarageDashboard({
         {sections.map(([key, Panel]) => (
           <div key={key + "-" + vehicle.id} role="tabpanel" id={tabsId + "-panel-" + key}
             aria-labelledby={tabsId + "-" + key} hidden={section !== key} className={styles.dashboardPanel}>
-            <Panel vehicle={vehicle} locale={locale} />
+            {(section === key || (vehicleId === vehicle.id && visited.has(key))) && (
+              <Suspense fallback={<p className={styles.panelLoading} role="status">{common.loading}</p>}>
+                <Panel vehicle={vehicle} locale={locale} />
+              </Suspense>
+            )}
           </div>
         ))}
       </div>
     </div>
   );
-}
+});

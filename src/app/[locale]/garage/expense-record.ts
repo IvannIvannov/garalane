@@ -7,14 +7,25 @@ export function isExpenseRecord(value: unknown): value is ExpenseRecord {
   return value.category === "fuel" || value.category === "other";
 }
 
-export function getMonthlyExpenses(expenses: ExpenseRecord[], services: ServiceRecord[], month: string) {
-  const entries = [
-    ...expenses,
-    ...services.map((record) => ({ ...record, category: "service" as const })),
-  ].filter((record) => record.date.slice(0, 7) === month)
-    .sort((a, b) => b.date.localeCompare(a.date));
-
+export function getMonthlyExpenses(
+  expenses: ExpenseRecord[],
+  services: ServiceRecord[],
+  month: string,
+  { includeEntries = true } = {},
+) {
+  const entries: (ExpenseRecord | (ServiceRecord & { category: "service" }))[] = [];
   const totals = { fuel: 0, service: 0, other: 0 };
-  for (const entry of entries) totals[entry.category] += entry.amountCents;
+
+  for (const expense of expenses) {
+    if (expense.date.slice(0, 7) !== month) continue;
+    totals[expense.category] += expense.amountCents;
+    if (includeEntries) entries.push(expense);
+  }
+  for (const record of services) {
+    if (record.date.slice(0, 7) !== month) continue;
+    totals.service += record.amountCents;
+    if (includeEntries) entries.push({ ...record, category: "service" });
+  }
+  if (includeEntries) entries.sort((a, b) => b.date.localeCompare(a.date));
   return { entries, totals, total: totals.fuel + totals.service + totals.other };
 }

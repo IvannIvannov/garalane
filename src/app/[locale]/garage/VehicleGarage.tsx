@@ -1,14 +1,12 @@
 "use client";
 
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { lazy, Suspense, useCallback, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 
 import type { Locale } from "@/i18n/config";
 import { garageDashboard } from "@/i18n/garage-dashboard";
 import { vehicleText } from "@/i18n/vehicles";
 
 import styles from "./garage.module.css";
-import VehicleFields from "./VehicleFields";
-import GarageConcept from "./GarageConcept";
 import GarageDialog from "./GarageDialog";
 import GarageDropdown from "./GarageDropdown";
 import GarageIcon from "./GarageIcon";
@@ -25,6 +23,53 @@ import {
 } from "./vehicle-storage";
 
 const serverSnapshot = () => undefined;
+const VehicleFields = lazy(() => import("./VehicleFields"));
+
+function GarageSkeleton({ label }: { label: string }) {
+  return (
+    <div role="status">
+      <span className={styles.skeletonLabel}>{label}</span>
+      <div className={styles.garageLayout} aria-hidden="true">
+        <div className={styles.fleetSkeleton}>
+          <span className={styles.skeletonLine} />
+          <span className={styles.skeletonVehicle} />
+        </div>
+        <div className={styles.dashboard}>
+          <div className={styles.overview}>
+            <div className={styles.overviewHeader}>
+              <div className={styles.skeletonName}>
+                <span className={styles.skeletonLine} />
+                <span className={styles.skeletonLine} />
+              </div>
+              <span className={styles.skeletonButton} />
+            </div>
+            <div className={styles.dashboardMetrics}>
+              {[0, 1, 2].map((metric) => (
+                <div className={styles.skeletonMetric} key={metric}>
+                  <span className={styles.skeletonLine} />
+                  <span className={styles.skeletonLine} />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className={styles.dashboardActions}><span className={styles.skeletonLine} /></div>
+          <div className={styles.dashboardSections}>
+            <div className={styles.sectionPicker}>
+              {[0, 1, 2, 3].map((tab) => <div className={styles.skeletonTab} key={tab}><span className={styles.skeletonLine} /></div>)}
+            </div>
+            <div className={styles.dashboardPanel}>
+              <div className={styles.skeletonRecords}>
+                <span className={styles.skeletonLine} />
+                <span className={styles.skeletonLine} />
+                <span className={styles.skeletonLine} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function VehicleGarage({ locale }: { locale: Locale }) {
   const t = vehicleText[locale];
@@ -37,24 +82,27 @@ export default function VehicleGarage({ locale }: { locale: Locale }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
-  if (snapshot === undefined) return <p role="status">{t.loading}</p>;
-  let vehicles: Vehicle[];
+  const vehicles = useMemo(() => {
+    if (snapshot == null) return [];
+    try {
+      return parseVehicles(snapshot);
+    } catch {
+      return null;
+    }
+  }, [snapshot]);
 
-  try {
-    if (snapshot === null) throw new Error("Storage unavailable");
-    vehicles = parseVehicles(snapshot);
-  } catch {
-    return <p role="alert">{t.unavailable}</p>;
-  }
+  const loading = snapshot === undefined;
+  const unavailable = snapshot === null || vehicles === null;
+  const availableVehicles = vehicles ?? [];
 
   const existing = editor === "new" ? null : editor;
-  const selected = vehicles.find(({ id }) => id === selectedId) ?? vehicles[0];
+  const selected = availableVehicles.find(({ id }) => id === selectedId) ?? availableVehicles[0];
 
-  function openEditor(target: typeof editor) {
+  const openEditor = useCallback((target: Vehicle | "new" | null) => {
     setError("");
     setAnnouncement("");
     setEditor(target);
-  }
+  }, []);
 
   async function apply(update: Parameters<typeof updateVehicles>[0], onSuccess?: () => void) {
     if (pending) return;
@@ -105,11 +153,11 @@ export default function VehicleGarage({ locale }: { locale: Locale }) {
     });
   }
 
-  function remove(vehicle: Vehicle) {
+  const remove = useCallback((vehicle: Vehicle) => {
     setAnnouncement("");
     setRemoving(vehicle);
     setError("");
-  }
+  }, []);
 
   function confirmRemoval(vehicle: Vehicle) {
     void apply((current) => current.some(({ id }) => id === vehicle.id)
@@ -124,20 +172,22 @@ export default function VehicleGarage({ locale }: { locale: Locale }) {
     <section className={styles.workspace} aria-label={t.title} aria-busy={pending}>
       <div className={styles.garageToolbar}>
         <div><h1>{t.title}</h1><p>{t.description}</p></div>
-        <button id="garage-add" className={styles.primary} type="button" onClick={() => openEditor("new")} disabled={pending}>
+        <button id="garage-add" className={styles.primary} type="button" onClick={() => openEditor("new")} disabled={pending || loading || unavailable}>
           <GarageIcon name="plus" />{t.add}
         </button>
       </div>
       {editor !== null && (
         <GarageDialog title={existing ? t.edit : t.add} pending={pending} onClose={() => openEditor(null)}>
-          <form className={styles.editor} onSubmit={save}>
-            <VehicleFields existing={existing} locale={locale} pending={pending} />
-            {error && <p role="alert" className={styles.error}>{error}</p>}
-            <div className={styles.actions}>
-              <button type="button" className={styles.secondary} disabled={pending} onClick={() => openEditor(null)}>{t.cancel}</button>
-              <button className={styles.primary} disabled={pending}>{t.save}</button>
-            </div>
-          </form>
+          <Suspense fallback={<p className={styles.formLoading} role="status">{t.loading}</p>}>
+            <form className={styles.editor} onSubmit={save}>
+              <VehicleFields existing={existing} locale={locale} pending={pending} />
+              {error && <p role="alert" className={styles.error}>{error}</p>}
+              <div className={styles.actions}>
+                <button type="button" className={styles.secondary} disabled={pending} onClick={() => openEditor(null)}>{t.cancel}</button>
+                <button className={styles.primary} disabled={pending}>{t.save}</button>
+              </div>
+            </form>
+          </Suspense>
         </GarageDialog>
       )}
       {removing && (
@@ -153,13 +203,15 @@ export default function VehicleGarage({ locale }: { locale: Locale }) {
         </GarageDialog>
       )}
       {announcement && <p className={styles.garageWelcome} role="status">{announcement}</p>}
-      {selected ? (
+      {loading ? <GarageSkeleton label={t.loading} /> : unavailable ? (
+        <p className={styles.unavailable} role="alert">{t.unavailable}</p>
+      ) : selected ? (
         <div className={styles.garageLayout}>
           <aside className={styles.fleet}>
             <div className={styles.fleetList}>
-              <h2>{dashboard.fleet}<span>{vehicles.length}</span></h2>
+              <h2>{dashboard.fleet}<span>{availableVehicles.length}</span></h2>
               <ul>
-                {vehicles.map((vehicle) => (
+                {availableVehicles.map((vehicle) => (
                   <li key={vehicle.id}>
                     <button type="button" aria-pressed={selected.id === vehicle.id} disabled={pending}
                       onClick={() => { setSelectedId(vehicle.id); setAnnouncement(""); }}>
@@ -177,23 +229,24 @@ export default function VehicleGarage({ locale }: { locale: Locale }) {
             <div className={styles.fleetDropdown}>
               <GarageDropdown label={dashboard.fleet} placeholder={dashboard.fleet} noResults={t.noMatches}
                 value={selected.id} disabled={pending}
-                groups={[{ options: vehicles.map(({ id, make, model, year }) => ({ value: id, label: `${make} ${model} · ${year}` })) }]}
+                groups={[{ options: availableVehicles.map(({ id, make, model, year }) => ({ value: id, label: `${make} ${model} · ${year}` })) }]}
                 onChange={(id) => { setSelectedId(id); setAnnouncement(""); }} />
             </div>
           </aside>
           <GarageDashboard vehicle={selected} locale={locale} locked={pending}
-            edit={() => openEditor(selected)} remove={() => remove(selected)} />
+            edit={openEditor} remove={remove} />
         </div>
       ) : (
         <div className={styles.garageEmpty}>
           <div className={styles.emptyCopy}><h2>{dashboard.emptyTitle}</h2><p>{dashboard.emptyCopy}</p></div>
-          <GarageConcept caption={dashboard.concept} />
         </div>
       )}
-      <div>
-        <GarageBackup locale={locale} hasVehicles={vehicles.length > 0} disabled={pending || editor !== null} />
-        <p className={styles.storage}>{t.storage}</p>
-      </div>
+      {!loading && !unavailable && (
+        <div>
+          <GarageBackup locale={locale} hasVehicles={availableVehicles.length > 0} disabled={pending || editor !== null} />
+          <p className={styles.storage}>{t.storage}</p>
+        </div>
+      )}
     </section>
   );
 }

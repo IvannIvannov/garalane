@@ -6,10 +6,7 @@ import type { Locale } from "@/i18n/config";
 import { garageBackupText } from "@/i18n/garage-backup";
 
 import GarageIcon from "./GarageIcon";
-import { downloadLocalFile } from "./document-attachments";
-import { exportGarage, readBackup, restoreGarage } from "./garage-backup";
 import styles from "./garage.module.css";
-import { localDate } from "./service-record";
 
 export default function GarageBackup({
   locale, hasVehicles, disabled,
@@ -31,7 +28,8 @@ export default function GarageBackup({
     setError("");
     setMessage("");
     try {
-      downloadLocalFile(await exportGarage(), "garalane-garage-" + localDate() + ".json");
+      const { downloadGarageBackup } = await import("./garage-backup");
+      await downloadGarageBackup();
     } catch {
       setError(t.exportError);
     } finally {
@@ -48,6 +46,7 @@ export default function GarageBackup({
     setError("");
     setMessage("");
     try {
+      const { readBackup, restoreGarage } = await import("./garage-backup");
       let incoming;
       try {
         incoming = await readBackup(await file.text());

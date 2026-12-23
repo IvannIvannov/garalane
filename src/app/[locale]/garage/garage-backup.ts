@@ -1,6 +1,7 @@
 import {
   attachmentName,
   deleteAttachments,
+  downloadLocalFile,
   maxAttachmentBytes,
   readAllAttachments,
   restoreMissingAttachments,
@@ -8,6 +9,8 @@ import {
   type DocumentAttachment,
 } from "./document-attachments";
 import { notifyVehiclesChanged, validateVehicles, withVehicleStorage, type Vehicle } from "./vehicle-storage";
+
+import { localDate } from "./service-record";
 
 const format = "garalane-garage";
 
@@ -24,7 +27,7 @@ function base64(file: Blob) {
   });
 }
 
-export async function exportGarage() {
+async function exportGarage() {
   const { vehicles, attachments } = await withVehicleStorage(async (vehicles) => {
     const locations = documentLocations(vehicles);
     const files = vehicles.some((vehicle) => vehicle.documents?.length) ? await readAllAttachments() : [];
@@ -42,6 +45,10 @@ export async function exportGarage() {
   }
   parts.push("]}");
   return new Blob(parts, mime);
+}
+
+export async function downloadGarageBackup() {
+  downloadLocalFile(await exportGarage(), "garalane-garage-" + localDate() + ".json");
 }
 
 export async function readBackup(source: string) {
