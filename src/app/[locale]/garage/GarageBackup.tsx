@@ -6,10 +6,10 @@ import type { Locale } from "@/i18n/config";
 import { garageBackupText } from "@/i18n/garage-backup";
 
 import GarageIcon from "./GarageIcon";
-import { createBackup, mergeBackup, readBackup } from "./garage-backup";
+import { downloadLocalFile } from "./document-attachments";
+import { exportGarage, readBackup, restoreGarage } from "./garage-backup";
 import styles from "./garage.module.css";
 import { localDate } from "./service-record";
-import { getVehicleSnapshot, parseVehicles, updateVehicles } from "./vehicle-storage";
 
 export default function GarageBackup({
   locale, hasVehicles, disabled,
@@ -25,23 +25,17 @@ export default function GarageBackup({
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  function download() {
+  async function download() {
+    if (pending || disabled) return;
+    setPending(true);
     setError("");
     setMessage("");
     try {
-      const raw = getVehicleSnapshot();
-      if (raw === null) throw new Error("Storage unavailable");
-      const content = createBackup(parseVehicles(raw));
-      const url = URL.createObjectURL(new Blob([content], { type: "application/json" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "garalane-garage-" + localDate() + ".json";
-      document.body.append(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      downloadLocalFile(await exportGarage(), "garalane-garage-" + localDate() + ".json");
     } catch {
       setError(t.exportError);
+    } finally {
+      setPending(false);
     }
   }
 
@@ -56,13 +50,13 @@ export default function GarageBackup({
     try {
       let incoming;
       try {
-        incoming = readBackup(await file.text());
+        incoming = await readBackup(await file.text());
       } catch {
         setError(t.invalid);
         return;
       }
 
-      await updateVehicles((current) => mergeBackup(current, incoming));
+      await restoreGarage(incoming);
       setMessage(t.imported);
     } catch {
       setError(t.importError);
@@ -78,9 +72,10 @@ export default function GarageBackup({
       <div className={styles.actions} aria-busy={pending}>
         <button type="button" className={styles.secondary} disabled={disabled || pending || !hasVehicles} onClick={download}>{t.export}</button>
         <button type="button" className={styles.secondary} disabled={disabled || pending} aria-describedby={id}
-          onClick={() => picker.current?.click()}>{pending ? t.importing : t.import}</button>
+          onClick={() => picker.current?.click()}>{t.import}</button>
         <input ref={picker} type="file" accept=".json,application/json" hidden onChange={importFile} />
       </div>
+      {pending && <p role="status">{t.working}</p>}
       {message && <p role="status">{message}</p>}
       {error && <p role="alert" className={styles.error}>{error}</p>}
     </details>

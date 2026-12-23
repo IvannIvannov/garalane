@@ -6,6 +6,8 @@ import type { Locale } from "@/i18n/config";
 import { documentText } from "@/i18n/vehicle-documents";
 import { vehicleText } from "@/i18n/vehicles";
 
+import DocumentAttachments from "./DocumentAttachments";
+import attachmentStyles from "./document-attachments.module.css";
 import GarageDate from "./GarageDate";
 import GarageDialog from "./GarageDialog";
 import GarageIcon from "./GarageIcon";
@@ -20,6 +22,7 @@ export default function VehicleDocuments({ vehicle, locale }: { vehicle: Vehicle
   const common = vehicleText[locale];
   const [editor, setEditor] = useState<VehicleDocument | "new" | null>(null);
   const [pending, setPending] = useState(false);
+  const [files, setFiles] = useState<VehicleDocument | null>(null);
   const [error, setError] = useState("");
   const existing = editor === "new" ? null : editor;
   const today = localDate();
@@ -97,6 +100,7 @@ export default function VehicleDocuments({ vehicle, locale }: { vehicle: Vehicle
             </form>
           </GarageDialog>
         )}
+        {files && <DocumentAttachments vehicleId={vehicle.id} document={files} locale={locale} onClose={() => setFiles(null)} />}
         {editor === null && error && <p role="alert" className={styles.error}>{error}</p>}
         {documents.length === 0 ? <GarageEmpty icon="documents">{t.empty}</GarageEmpty> : (
           <ul className={styles.list}>
@@ -113,8 +117,14 @@ export default function VehicleDocuments({ vehicle, locale }: { vehicle: Vehicle
                     {document.reference && <p>№ {document.reference}</p>}
                     {document.note && <p className={styles.serviceNote}>{document.note}</p>}
                   </div>
-                  <button type="button" className={styles.secondary} disabled={pending}
-                    aria-label={t.edit + " — " + document.title} onClick={() => openEditor(document)}>{common.edit}</button>
+                  <div className={attachmentStyles.documentActions}>
+                    <button type="button" className={styles.secondary} disabled={pending}
+                      aria-label={t.files.title + " — " + document.title} onClick={() => setFiles(document)}>
+                      <GarageIcon name="documents" />{t.files.title}
+                    </button>
+                    <button type="button" className={styles.secondary} disabled={pending}
+                      aria-label={t.edit + " — " + document.title} onClick={() => openEditor(document)}>{common.edit}</button>
+                  </div>
                 </li>
               );
             })}

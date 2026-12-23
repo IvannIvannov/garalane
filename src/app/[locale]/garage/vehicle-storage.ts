@@ -1,3 +1,4 @@
+import { deleteDocumentAttachments } from "./document-attachments";
 import { isVehicleDocument, type VehicleDocument } from "./vehicle-document";
 import { isMaintenanceReminder, type MaintenanceReminder } from "./maintenance-reminder";
 import { isExpenseRecord, type ExpenseRecord } from "./expense-record";
@@ -87,17 +88,58 @@ export function subscribeToVehicles(listener: () => void) {
   };
 }
 
+let pendingWrite: Promise<unknown> = Promise.resolve();
+
+export async function withVehicleStorage<T>(
+  work: (current: Vehicle[], save: (next: Vehicle[]) => void, rollback: () => void) => T | Promise<T>,
+): Promise<T> {
+  const run = () => {
+    const before = localStorage.getItem(key);
+    const current = parseVehicles(before ?? "[]");
+    function save(next: Vehicle[]) {
+      localStorage.setItem(key, JSON.stringify(next));
+    }
+    function rollback() {
+      if (before === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, before);
+    }
+    return work(current, save, rollback);
+  };
+  if (navigator.locks) return navigator.locks.request(key, run);
+  const queued = pendingWrite.then(run);
+  pendingWrite = queued.catch(() => undefined);
+  return queued;
+}
+
+export function notifyVehiclesChanged() {
+  window.dispatchEvent(new Event(changeEvent));
+}
+
 export async function updateVehicles(update: (vehicles: Vehicle[]) => Vehicle[] | null) {
-  const write = () => {
-    const current = parseVehicles(localStorage.getItem(key) ?? "[]");
+  return withVehicleStorage(async (current, save, rollback) => {
     const next = update(current);
     if (!next) return false;
-    localStorage.setItem(key, JSON.stringify(next));
-    window.dispatchEvent(new Event(changeEvent));
-    return true;
-  };
+    const updatedCars = new Map(next.map((vehicle) => [vehicle.id, vehicle]));
+    const removed = current.flatMap((vehicle) => {
+      const updatedDocuments = updatedCars.get(vehicle.id)?.documents;
+      if (updatedDocuments === vehicle.documents) return [];
+      const remainingIds = new Set(updatedDocuments?.map(({ id }) => id));
+      return (vehicle.documents ?? []).filter(({ id }) => !remainingIds.has(id))
+        .map(({ id }) => ({ vehicleId: vehicle.id, documentId: id }));
+    });
 
-  return navigator.locks ? navigator.locks.request(key, write) : write();
+    save(next);
+    if (removed.length) {
+      try {
+        await deleteDocumentAttachments(removed);
+      } catch (error) {
+        rollback();
+        throw error;
+      }
+    }
+    notifyVehiclesChanged();
+    return true;
+  });
 }
 
 export function recordedMileage(vehicle: Vehicle) {
