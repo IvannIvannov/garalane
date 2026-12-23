@@ -1,537 +1,197 @@
 .home {
-    --lime: #afc8e0;
-    --graphite: #0c131d;
-    --dark-copy: #b7c3d0;
-    --dark-line: #ffffff1a;
+  --graphite: #111519;
+  --lime: #bad1e6;
+  --dark-copy: #c3cbd3;
+  --dark-line: #ffffff24;
+  --ink: #11181e;
+  --muted: #505d68;
+  --line: #d7dce0;
+  --section: clamp(68px, 7.4vw, 128px);
+  background: #f7f8f8;
+  color: var(--ink);
 }
 
 .home :global(a.action) {
-    background: #e2eaf3;
-    color: #101923;
-    border-radius: 6px;
-    min-height: 54px;
+  border-radius: 4px;
+  min-height: 53px;
+  background: #edf2f6;
+  color: var(--graphite);
+  font-weight: 720;
+  gap: 30px;
 }
-
-.home :global(a.action:hover) {
-    background: #b4cde6;
+.home :global(a.action:hover) { background: var(--lime); }
+.home :global(header a[href$="/garage"]) { border-radius: 4px; }
+.home :global(header) { --dark-line: #ffffff21; }
+.hero, .garage { color: white; background: var(--graphite); }
+.hero { overflow: hidden; }
+.inner, .grid, .business {
+  width: var(--container);
+  margin-inline: auto;
+  display: grid;
+  align-items: center;
 }
-
-.home :global([data-category="fuel"]) {
-    background: #81a1c2;
-}
-
-/* ========================
-   HERO
-======================== */
-
-.hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    color: #ffffff;
-    background: #0c131d;
-}
-
 .inner {
-    width: var(--container);
-    margin-inline: auto;
-
-    display: grid;
-    grid-template-columns:
-        minmax(0, 0.95fr) minmax(0, 1.05fr);
-
-    align-items: center;
-    gap: 20px;
-
-    min-height: clamp(640px, 85svh, 880px);
-
-    padding: 140px 0 80px;
+  position: relative;
+  min-height: clamp(625px, 80svh, 865px);
+  padding-block: 144px 80px;
 }
-
-.copy {
-    position: relative;
-    z-index: 1;
-    min-width: 0;
-}
-
+.copy { width: 43%; z-index: 1; }
 .label {
-    color: #59718b;
-    font-size: 0.72rem;
-    font-weight: 750;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
+  font-size: .73rem;
+  font-weight: 750;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #4a637b;
 }
-
-.hero .label,
-.garage .label {
-    color: #a7bbd0;
-}
-
+.hero .label, .garage .label { color: var(--lime); }
 .hero h1 {
-    margin-block: 24px;
-
-    font-size: clamp(3.2rem, 5.6vw, 6.4rem);
-    font-weight: 750;
-
-    line-height: 1.03;
-    letter-spacing: -0.065em;
+  margin: 24px 0;
+  font-size: clamp(4.5rem, 7.15vw, 7.4rem);
+  font-weight: 680;
+  letter-spacing: -.071em;
+  line-height: 1.01;
 }
-
-.hero:lang(bg) h1 {
-    font-size: clamp(2.8rem, 4.65vw, 5.6rem);
-}
-
-.hero h1 span {
-    color: #a9bfd5;
-}
-
+.hero:lang(bg) h1 { font-size: clamp(3.35rem, 5.85vw, 6.1rem); }
+.hero h1 span { color: #aab9c7; }
 .lead {
-    max-width: 495px;
-
-    font-size: clamp(1rem, 1.13vw, 1.2rem);
-    line-height: 1.75;
-    color: #b7c3d0;
+  max-width: min(94%, 39ch);
+  font-size: clamp(1rem, 1.18vw, 1.22rem);
+  color: var(--dark-copy);
+  line-height: 1.65;
 }
-
-.actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 18px 26px;
-
-    margin-top: 32px;
-}
-
+.actions, .secondary, .workshop a { display: flex; align-items: center; }
+.actions { flex-wrap: wrap; gap: 10px 28px; margin-top: 34px; }
 .secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-
-    width: fit-content;
-    padding-block: 12px;
-
-    font-size: 0.92rem;
-    font-weight: 700;
-
-    transition: color 0.2s ease;
+  gap: 12px;
+  width: fit-content;
+  padding-block: 13px;
+  font-size: .94rem;
+  font-weight: 660;
 }
-
-.secondary:hover {
-    color: #a9bfd5;
-}
-
-.secondary svg {
-    transform: rotate(90deg);
-}
-
-/* ========================
-   PROCEDURAL VEHICLE
-======================== */
-
+.secondary:hover, .workshop a:hover { color: var(--lime); }
+.secondary svg, .workshop svg { transform: rotate(90deg); }
 .vehicleStage {
-    position: relative;
-    width: 100%;
-    min-width: 0;
-
-    aspect-ratio: 1.24;
-    isolation: isolate;
-
-    animation: vehicleEntrance 1.2s cubic-bezier(0.2, 0.65, 0.3, 1) both;
+  position: absolute;
+  width: 68%;
+  right: -6.55%;
+  top: 54%;
+  transform: translateY(-50%);
+  aspect-ratio: 1.66;
+  pointer-events: none;
 }
-
-.vehicleCanvas {
-    display: block;
-
-    width: 100%;
-    height: 100%;
-
-    background: transparent;
-    pointer-events: none;
+.vehicleCanvas, .still {
+  mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
+.still { background: url("/assembled.webp") center / contain no-repeat; }
 
-@keyframes vehicleEntrance {
-    from {
-        opacity: 0;
-        transform: translateX(30px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
+/* The service directory and interactive garage preview share one baseline. */
+.services, .garage, .about { padding-block: var(--section); }
+.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7vw; }
+.grid h2, .business h3 {
+  margin-top: 20px;
+  font-size: clamp(2.4rem, 4vw, 4.3rem);
+  font-weight: 690;
+  letter-spacing: -.055em;
+  line-height: 1.08;
+  text-wrap: balance;
 }
-
-/* ========================
-   SHARED SECTIONS
-======================== */
-
-.grid,
-.business {
-    width: var(--container);
-    margin-inline: auto;
-
-    display: grid;
-    grid-template-columns: repeat(2,
-            minmax(0, 1fr));
-
-    gap: 6vw;
+.body, .business p:last-child {
+  font-size: clamp(1rem, 1.13vw, 1.16rem);
+  line-height: 1.7;
+  color: var(--muted);
 }
-
-.services,
-.garage,
-.about {
-    padding-block: clamp(70px, 7vw, 130px);
-}
-
-.services,
-.about {
-    background: #ffffff;
-}
-
-.grid h2 {
-    max-width: 17ch;
-    margin-top: 18px;
-
-    font-size: clamp(2.3rem, 3.8vw, 4.4rem);
-    font-weight: 730;
-    line-height: 1.1;
-    letter-spacing: -0.055em;
-
-    text-wrap: balance;
-}
-
-.body {
-    max-width: 52ch;
-    margin-top: 22px;
-
-    font-size: clamp(1rem, 1.1vw, 1.16rem);
-    line-height: 1.75;
-
-    color: #627080;
-}
-
-.status {
-    margin-top: 14px;
-
-    font-size: 0.85rem;
-    font-weight: 650;
-
-    color: #67798b;
-}
-
-/* ========================
-   AUTOMOTIVE SERVICES
-======================== */
-
-.directory {
-    margin-top: 32px;
-}
-
-.directory details {
-    border-top: 1px solid #dfe5eb;
-}
-
-.directory details:last-child {
-    border-bottom: 1px solid #dfe5eb;
-}
-
+.body { max-width: 51ch; margin-top: 22px; }
+.status { font-size: .87rem; font-weight: 680; margin-top: 13px; }
+.directory { margin-top: 36px; border-bottom: 1px solid var(--line); }
+.directory details { border-top: 1px solid var(--line); }
 .directory summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 20px;
-    padding: 20px 0;
-
-    list-style: none;
-
-    font-size: clamp(1rem, 1.25vw, 1.2rem);
-    font-weight: 700;
-    letter-spacing: -0.015em;
-
-    transition: color 0.2s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  list-style: none;
+  padding: 18px 0;
+  gap: 20px;
+  font-size: clamp(1rem, 1.3vw, 1.32rem);
+  font-weight: 660;
+  letter-spacing: -.02em;
 }
-
-.directory summary::-webkit-details-marker {
-    display: none;
-}
-
-.directory summary::after {
-    content: "+";
-
-    color: #70869d;
-    font-size: 1.5rem;
-    line-height: 1;
-    font-weight: 400;
-}
-
-.directory details[open] summary::after {
-    content: "−";
-}
-
-.directory summary:hover {
-    color: #4a7298;
-}
-
-.directory details p {
-    padding: 0 30px 20px 0;
-
-    color: #627080;
-    font-size: 0.95rem;
-    line-height: 1.7;
-}
-
+.directory summary::-webkit-details-marker { display: none; }
+.directory summary::after { content: "+"; color: var(--muted); font: 400 1.42rem/1 Manrope, sans-serif; }
+.directory details[open] summary::after { content: "−"; }
+.directory summary:hover { color: #455f7a; }
+.directory details p { padding: 0 32px 22px 0; color: var(--muted); }
 .workshop {
-    position: relative;
-    min-height: 100%;
-
-    overflow: hidden;
-    border-radius: 8px;
+  position: relative;
+  align-self: stretch;
+  min-height: 36vw;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--graphite);
 }
-
-.workshop img {
-    object-fit: cover;
-}
-
+.workshop img { object-fit: cover; filter: grayscale(1); }
 .workshop a {
-    position: absolute;
-    inset: auto 0 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    padding: 55px 28px 25px;
-
-    background: linear-gradient(transparent,
-            #0c131de8);
-
-    color: white;
-    font-weight: 700;
+  position: absolute;
+  inset: auto 0 0;
+  justify-content: space-between;
+  background: linear-gradient(transparent, #080d12e6);
+  padding: 65px 30px 26px;
+  font-weight: 700;
+  color: white;
 }
-
-.workshop a:hover {
-    color: #afc8e0;
-}
-
-/* ========================
-   BUSINESS
-======================== */
-
 .business {
-    margin-top: clamp(50px, 5vw, 90px);
-    padding-top: 42px;
-
-    border-top: 1px solid #dfe5eb;
-
-    grid-template-columns: 1fr 2fr 2fr;
-    align-items: start;
-    gap: 4vw;
+  grid-template-columns: .8fr 2fr 2fr;
+  gap: 4vw;
+  align-items: start;
+  margin-top: calc(var(--section) * .75);
+  border-top: 1px solid var(--line);
+  padding-top: 42px;
 }
-
-.business h3 {
-    font-size: clamp(1.6rem, 2.2vw, 2.5rem);
-    font-weight: 720;
-}
-
-.business p:last-child {
-    color: #627080;
-    line-height: 1.75;
-}
-
-/* ========================
-   GARAGE SHOWCASE
-======================== */
-
-.garage {
-    background: #0c131d;
-    color: #ffffff;
-}
-
-.garage .grid,
-.about .grid {
-    align-items: center;
-}
-
-.garage .body,
-.garage li {
-    color: #b7c3d0;
-}
-
-.garage ul {
-    margin-block: 30px 38px;
-    padding: 0;
-
-    list-style: none;
-}
-
-.garage li {
-    display: flex;
-    gap: 16px;
-
-    padding: 16px 0;
-    border-top: 1px solid #ffffff1a;
-}
-
-.garage li::before {
-    content: "↗";
-    color: #afc8e0;
-}
-
-.garage figure {
-    margin: 0;
-    min-width: 0;
-}
-
-.garage figcaption {
-    margin-top: 16px;
-
-    color: #a9b7c6;
-    font-size: 0.82rem;
-    text-align: center;
-}
-
-/* ========================
-   ABOUT
-======================== */
-
-.about .body {
-    margin-top: 0;
-}
-
-.about .secondary {
-    margin-top: 14px;
-
-    color: #263d54;
-    border-bottom: 1px solid #aebdcb;
-}
-
-.about .secondary:hover {
-    color: #597ba0;
-}
-
-.about svg {
-    transform: rotate(-90deg);
-}
-
-/* ========================
-   TABLETS
-======================== */
+.business h3 { margin: 0; font-size: clamp(1.7rem, 2.45vw, 2.6rem); }
+.garage .body, .garage li { color: var(--dark-copy); }
+.garage ul { margin-block: 28px 36px; padding: 0; list-style: none; }
+.garage li { padding: 16px 0; border-top: 1px solid var(--dark-line); }
+.garage figure { margin: 0; min-width: 0; }
+.garage figcaption { margin-top: 16px; color: var(--dark-copy); font-size: .83rem; text-align: center; }
+.about .body { margin-top: 0; }
+.about .secondary { margin-top: 16px; border-bottom: 1px solid var(--line); }
+.about .secondary:hover { color: #4a637b; }
+.about svg { transform: rotate(-90deg); }
 
 @media (min-width: 801px) and (max-width: 1080px) {
-    .inner {
-        padding-top: 170px;
-        min-height: 660px;
-
-        grid-template-columns:
-            minmax(0, 1fr) minmax(0, 1fr);
-
-        gap: 8px;
-    }
-
-    .hero h1 {
-        font-size: 4.7vw;
-    }
-
-    .hero:lang(bg) h1 {
-        font-size: 4.4vw;
-    }
-
-    .actions {
-        gap: 10px 20px;
-    }
+  .inner { padding-block: 164px 70px; min-height: 610px; }
+  .hero .label { font-size: .65rem; letter-spacing: .1em; }
+  .hero h1 { font-size: 7vw; }
+  .hero:lang(bg) h1 { font-size: 5.45vw; }
+  .actions { gap: 6px 16px; }
+  .actions a { font-size: .85rem; }
+  .home .actions :global(a.action) { gap: 12px; padding-inline: 16px; }
+  .vehicleStage { top: 56%; width: 65%; }
 }
-
-/* ========================
-   MOBILE
-======================== */
-
 @media (max-width: 800px) {
-    .inner {
-        grid-template-columns: minmax(0, 1fr);
-
-        min-height: 0;
-        gap: 10px;
-
-        padding: 115px 0 35px;
-    }
-
-    .hero h1 {
-        font-size: clamp(3rem, 13vw, 5rem);
-        margin-block: 18px 20px;
-    }
-
-    .hero:lang(bg) h1 {
-        font-size: clamp(2.6rem, 11vw, 4.5rem);
-    }
-
-    .lead {
-        max-width: 480px;
-        font-size: 1rem;
-    }
-
-    .label {
-        font-size: 0.65rem;
-        letter-spacing: 0.1em;
-    }
-
-    .actions {
-        margin-top: 24px;
-        gap: 12px 18px;
-    }
-
-    .actions a {
-        font-size: 0.85rem;
-        gap: 10px;
-    }
-
-    .vehicleStage {
-        aspect-ratio: 1.55;
-    }
-
-    .grid,
-    .business {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 32px;
-    }
-
-    .business {
-        gap: 18px;
-    }
-
-    .workshop {
-        min-height: 0;
-        aspect-ratio: 1.22;
-    }
-
-    .grid h2 {
-        margin-top: 16px;
-    }
-
-    .garage figure {
-        width: min(100%, 540px);
-        justify-self: center;
-    }
+  .inner { min-height: 0; padding-block: 124px 20px; }
+  .copy { width: 100%; }
+  .hero h1 { font-size: clamp(3rem, 14.4vw, 5.25rem); margin-block: 18px; }
+  .hero:lang(bg) h1 { font-size: clamp(2.45rem, 11.55vw, 4.6rem); }
+  .label { font-size: .67rem; letter-spacing: .13em; }
+  .actions { margin-top: 22px; gap: 2px 18px; }
+  .actions a { font-size: .85rem; gap: 10px; }
+  .home .actions :global(a.action) { gap: 12px; padding: 12px 16px; min-height: 48px; }
+  .vehicleStage { position: relative; inset: auto; width: 112%; margin: 8px -6% 0; transform: none; }
+  .grid, .business { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .business { gap: 18px; padding-top: 32px; }
+  .workshop { min-height: 0; aspect-ratio: 1.22; }
+  .garage figure { width: min(100%, 540px); justify-self: center; }
 }
-
 @media (min-width: 761px) and (max-width: 800px) {
-    .inner {
-        padding-top: 155px;
-    }
+  .inner { padding-top: 160px; }
 }
-
 @media (max-width: 370px) {
-    .actions {
-        gap: 10px;
-    }
-
-    .actions a {
-        font-size: 0.78rem;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .vehicleStage {
-        animation: none;
-    }
+  .actions { column-gap: 10px; }
+  .actions a { font-size: .78rem; }
+  .home .actions :global(a.action) { padding-inline: 10px; gap: 7px; }
 }

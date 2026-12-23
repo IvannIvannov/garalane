@@ -174,7 +174,7 @@ export default function GarageShowcase({
           </div>
 
 
-          <Image src="/interior.webp" alt="" fill sizes="(max-width: 800px) 90vw, 42vw" />
+          <Image src="/detail.webp" alt="" fill sizes="(max-width: 800px) 90vw, 42vw" />
         </div>
 
         <div className={styles.garageTabs} role="tablist" aria-label={t.openTab}>

@@ -1,7 +1,7 @@
 .garageWindow {
   color: var(--ink);
   background: white;
-  border-radius: 9px;
+  border-radius: 4px;
   overflow: hidden;
   font-size: .9rem;
   font-variant-numeric: tabular-nums;
@@ -18,7 +18,7 @@
 .windowTitle h3 { font-size: clamp(1.3rem, 2vw, 1.8rem); margin-block: 6px; }
 .windowTitle p, .historyRow span, .historyContent p, .expenseSummary > span { font-size: .8rem; color: var(--muted); }
 .vehicleStatus { font-size: .78rem; font-weight: 700; }
-.vehicleStatus span { display: inline-block; width: 7px; height: 7px; background: #5a891a; border-radius: 50%; margin-right: 6px; }
+.vehicleStatus span { display: inline-block; width: 7px; height: 7px; background: #537293; border-radius: 50%; margin-right: 6px; }
 .vehicleVisual { position: relative; isolation: isolate; background: #080e14; color: white; }
 .vehicleVisual img { z-index: -1; object-fit: cover; }
 .vehicleVisualInfo { padding: 38px var(--pad); background: linear-gradient(90deg, #03070be6, transparent); }
@@ -31,7 +31,7 @@
 .expenseSummary { flex-wrap: wrap; }
 .expenseSummary strong { display: block; font-size: 1.85rem; letter-spacing: -.05em; }
 .expenseTrack { display: flex; gap: 3px; margin: 18px 0; height: 8px; }
-.garageWindow [data-category="fuel"] { background: #9dc82e; }
+.garageWindow [data-category="fuel"] { background: #81a1c2; }
 .garageWindow [data-category="maintenance"] { background: #345477; }
 .garageWindow [data-category="other"] { background: #a7b3bf; }
 .legendDot { width: 9px; height: 9px; }
