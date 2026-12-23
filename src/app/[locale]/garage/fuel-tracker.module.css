@@ -1,0 +1,39 @@
+.controls {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.help {
+  color: var(--muted);
+  font-size: .86rem;
+  max-width: 76ch;
+}
+
+.heading {
+  font-size: 1.1rem;
+  letter-spacing: -.025em;
+  margin: 0;
+}
+
+.unitPrice {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: .76rem;
+}
+
+.recordActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
+.recordActions .remove {
+  color: var(--danger);
+}
+
+@media (max-width: 400px) {
+  .controls { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}

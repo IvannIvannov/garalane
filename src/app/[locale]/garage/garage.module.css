@@ -152,7 +152,7 @@
 .dashboardSections { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
 .sectionPicker {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   border-bottom: 1px solid var(--line);
   background: #fcfdfd;
 }
@@ -504,9 +504,10 @@
   .dashboardMetrics div { padding-inline: 8px; }
   .dashboardMetrics dt { font-size: .70rem; }
   .dashboardMetrics dd { font-size: clamp(1rem, 4vw, 1.5rem); }
-  .sectionPicker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sectionPicker :is(button, .skeletonTab):nth-child(odd) { border-left: none; }
-  .sectionPicker :is(button, .skeletonTab):nth-child(n+3) { border-top: 1px solid var(--line); }
+  .sectionPicker { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .sectionPicker :is(button, .skeletonTab) { grid-column: span 2; }
+  .sectionPicker :is(button, .skeletonTab):nth-child(n+4) { grid-column: span 3; border-top: 1px solid var(--line); }
+  .sectionPicker :is(button, .skeletonTab):nth-child(4) { border-left: none; }
   .fields { grid-template-columns: minmax(0, 1fr); }
   .recordTable, .recordTable tbody { display: block; }
   .recordTable thead, .mobileHeader { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

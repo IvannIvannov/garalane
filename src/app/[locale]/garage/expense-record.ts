@@ -1,10 +1,22 @@
 import { isCostRecord, type CostRecord, type ServiceRecord } from "./service-record";
 
-export type ExpenseRecord = CostRecord & { category: "fuel" | "other" };
+export type FuelExpense = CostRecord & {
+  category: "fuel";
+  quantityMl?: number;
+  priceMillis?: number;
+  fullTank?: boolean;
+};
+
+export type ExpenseRecord = FuelExpense | (CostRecord & { category: "other" });
 
 export function isExpenseRecord(value: unknown): value is ExpenseRecord {
   if (!isCostRecord(value) || !("category" in value)) return false;
-  return value.category === "fuel" || value.category === "other";
+  if (value.category === "other") return true;
+  if (value.category !== "fuel") return false;
+  const { quantityMl, priceMillis, fullTank } = value as Partial<FuelExpense>;
+  return (quantityMl === undefined || (Number.isSafeInteger(quantityMl) && quantityMl > 0)) &&
+    (priceMillis === undefined || (Number.isSafeInteger(priceMillis) && priceMillis >= 0)) &&
+    (fullTank === undefined || typeof fullTank === "boolean");
 }
 
 export function getMonthlyExpenses(

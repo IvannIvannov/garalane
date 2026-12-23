@@ -55,7 +55,7 @@ function GarageSkeleton({ label }: { label: string }) {
           <div className={styles.dashboardActions}><span className={styles.skeletonLine} /></div>
           <div className={styles.dashboardSections}>
             <div className={styles.sectionPicker}>
-              {[0, 1, 2, 3].map((tab) => <div className={styles.skeletonTab} key={tab}><span className={styles.skeletonLine} /></div>)}
+              {[0, 1, 2, 3, 4].map((tab) => <div className={styles.skeletonTab} key={tab}><span className={styles.skeletonLine} /></div>)}
             </div>
             <div className={styles.dashboardPanel}>
               <div className={styles.skeletonRecords}>

@@ -17,6 +17,7 @@ import { recordedMileage, type Vehicle } from "./vehicle-storage";
 const sections = [
   ["service", memo(ServiceHistory)],
   ["expenses", memo(lazy(() => import("./VehicleExpenses")))],
+  ["fuel", memo(lazy(() => import("./FuelTracker")))],
   ["reminders", memo(lazy(() => import("./MaintenanceReminders")))],
   ["documents", memo(lazy(() => import("./VehicleDocuments")))],
 ] as const;
@@ -57,15 +58,14 @@ export default memo(function GarageDashboard({
   }), [locale]);
   const name = vehicle.make + " " + vehicle.model;
 
-  function selectTab(index: number) {
-    const next = sections[index][0];
+  function selectTab(next: Section) {
     setTabs((previous) => {
       if (previous.section === next && previous.vehicleId === vehicle.id) return previous;
       const visited = previous.vehicleId === vehicle.id ? new Set(previous.visited) : new Set([previous.section]);
       visited.add(next);
       return { section: next, visited, vehicleId: vehicle.id };
     });
-    tabs.current[index]?.focus();
+    tabs.current[sections.findIndex(([key]) => key === next)]?.focus();
   }
 
   function navigateTabs(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -78,7 +78,7 @@ export default memo(function GarageDashboard({
     };
     if (!(event.key in directions)) return;
     event.preventDefault();
-    selectTab(directions[event.key]);
+    selectTab(sections[directions[event.key]][0]);
   }
 
   return (
@@ -109,7 +109,7 @@ export default memo(function GarageDashboard({
       </section>
       <div className={styles.dashboardActions}>
         {pendingReminders.length ? (
-          <button type="button" className={styles.nextTask} onClick={() => selectTab(2)}>
+          <button type="button" className={styles.nextTask} onClick={() => selectTab("reminders")}>
             <GarageIcon name="reminders" />
             <span>{t.reminders} · {attention[0]?.title ?? pendingReminders[0].title}</span>
             <GarageIcon name="chevron" />
@@ -123,7 +123,7 @@ export default memo(function GarageDashboard({
               aria-selected={section === key} aria-controls={tabsId + "-panel-" + key}
               tabIndex={section === key ? 0 : -1}
               ref={(element) => { tabs.current[index] = element; }}
-              onClick={() => selectTab(index)} onKeyDown={(event) => navigateTabs(event, index)}>
+              onClick={() => selectTab(key)} onKeyDown={(event) => navigateTabs(event, index)}>
               <GarageIcon name={key} />{t[key]}
             </button>
           ))}
