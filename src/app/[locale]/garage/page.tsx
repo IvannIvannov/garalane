@@ -31,16 +31,13 @@ export async function generateMetadata({ params }: GaragePageProps): Promise<Met
 export default async function GaragePage({ params }: GaragePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const t = vehicleText[locale];
-
   return (
-    <>
+    <div className={styles.page}>
       <Header locale={locale} />
       <main id="main" className={styles.main}>
         <VehicleGarage locale={locale} />
-        <p className={styles.storage}>{t.storage}</p>
       </main>
       <Footer locale={locale} />
-    </>
+    </div>
   );
 }

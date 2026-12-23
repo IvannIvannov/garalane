@@ -1,6 +1,7 @@
 export const garageDashboard = {
   bg: {
     fleet: "Автомобили",
+    concept: "Концептуален модел · илюстрация",
     emptyTitle: "Добави първата си кола.",
     emptyCopy: "Започни с марка, модел и година. След това можеш да записваш разходи, ремонти и важни срокове.",
     mileage: "Последен записан пробег",
@@ -17,6 +18,7 @@ export const garageDashboard = {
   },
   en: {
     fleet: "Vehicles",
+    concept: "Concept car · illustration",
     emptyTitle: "Add your first car.",
     emptyCopy: "Start with the make, model and year. Then log expenses, record services and keep track of deadlines.",
     mileage: "Last recorded mileage",

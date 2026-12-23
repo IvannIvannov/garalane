@@ -6,6 +6,10 @@ import type { Locale } from "@/i18n/config";
 import { documentText } from "@/i18n/vehicle-documents";
 import { vehicleText } from "@/i18n/vehicles";
 
+import GarageDate from "./GarageDate";
+import GarageDialog from "./GarageDialog";
+import GarageIcon from "./GarageIcon";
+import { GarageEmpty } from "./GarageRecords";
 import styles from "./garage.module.css";
 import { localDate } from "./service-record";
 import { documentStatus, isVehicleDocument, type VehicleDocument } from "./vehicle-document";
@@ -69,26 +73,32 @@ export default function VehicleDocuments({ vehicle, locale }: { vehicle: Vehicle
 
   return (
     <section className={styles.history} aria-label={t.title}>
-      <h3 className={styles.panelHeading}>{t.title}</h3>
+      <div className={styles.panelBar}>
+        <h3 className={styles.panelHeading}>{t.title}</h3>
+        <button type="button" className={styles.primary} onClick={() => openEditor("new")} disabled={pending}>
+          <GarageIcon name="plus" />{t.add}
+        </button>
+      </div>
       <div className={styles.historyBody}>
-        {editor === null ? (
-          <button type="button" className={styles.primary} onClick={() => openEditor("new")}>{t.add}</button>
-        ) : (
-          <form className={styles.editor} onSubmit={save} aria-label={existing ? t.edit : t.add}>
-            <div className={styles.fields}>
-              <label>{t.name}<input name="title" defaultValue={existing?.title} maxLength={120} required disabled={pending} /></label>
-              <label>{t.expiry}<input name="expiresOn" type="date" defaultValue={existing?.expiresOn ?? ""} disabled={pending} /></label>
-              <label>{t.reference}<input name="reference" defaultValue={existing?.reference} maxLength={100} disabled={pending} /></label>
-              <label className={styles.historyNote}>{t.note}<textarea name="note" defaultValue={existing?.note} maxLength={1000} rows={3} disabled={pending} /></label>
-            </div>
-            <div className={styles.actions}>
-              <button className={styles.primary} disabled={pending}>{common.save}</button>
-              <button type="button" className={styles.secondary} disabled={pending} onClick={() => openEditor(null)}>{common.cancel}</button>
-            </div>
-          </form>
+        {editor !== null && (
+          <GarageDialog title={existing ? t.edit : t.add} pending={pending} onClose={() => openEditor(null)}>
+            <form className={styles.editor} onSubmit={save} aria-label={existing ? t.edit : t.add}>
+              <div className={styles.fields}>
+                <label>{t.name}<input name="title" defaultValue={existing?.title} maxLength={120} required disabled={pending} /></label>
+                <GarageDate label={t.expiry} name="expiresOn" locale={locale} defaultValue={existing?.expiresOn ?? ""} disabled={pending} />
+                <label>{t.reference}<input name="reference" defaultValue={existing?.reference} maxLength={100} disabled={pending} /></label>
+                <label className={styles.historyNote}>{t.note}<textarea name="note" defaultValue={existing?.note} maxLength={1000} rows={3} disabled={pending} /></label>
+              </div>
+              {error && <p role="alert" className={styles.error}>{error}</p>}
+              <div className={styles.actions}>
+                <button type="button" className={styles.secondary} disabled={pending} onClick={() => openEditor(null)}>{common.cancel}</button>
+                <button className={styles.primary} disabled={pending}>{common.save}</button>
+              </div>
+            </form>
+          </GarageDialog>
         )}
-        {error && <p role="alert" className={styles.error}>{error}</p>}
-        {documents.length === 0 ? <p>{t.empty}</p> : (
+        {editor === null && error && <p role="alert" className={styles.error}>{error}</p>}
+        {documents.length === 0 ? <GarageEmpty icon="documents">{t.empty}</GarageEmpty> : (
           <ul className={styles.list}>
             {documents.map((document) => {
               const status = documentStatus(document.expiresOn, today);
@@ -103,7 +113,7 @@ export default function VehicleDocuments({ vehicle, locale }: { vehicle: Vehicle
                     {document.reference && <p>№ {document.reference}</p>}
                     {document.note && <p className={styles.serviceNote}>{document.note}</p>}
                   </div>
-                  <button type="button" className={styles.secondary} disabled={editor !== null}
+                  <button type="button" className={styles.secondary} disabled={pending}
                     aria-label={t.edit + " — " + document.title} onClick={() => openEditor(document)}>{common.edit}</button>
                 </li>
               );

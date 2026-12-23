@@ -9,6 +9,11 @@ import { vehicleText } from "@/i18n/vehicles";
 
 import { getMonthlyExpenses, isExpenseRecord, type ExpenseRecord } from "./expense-record";
 import { annualExpenses, categories } from "./annual-expenses";
+import GarageDate from "./GarageDate";
+import GarageDialog from "./GarageDialog";
+import GarageDropdown from "./GarageDropdown";
+import GarageIcon from "./GarageIcon";
+import { GarageEmpty, RecordTable } from "./GarageRecords";
 import styles from "./garage.module.css";
 import { parseServiceAmount } from "./service-record";
 import { updateVehicles, type Vehicle } from "./vehicle-storage";
@@ -23,6 +28,7 @@ export default function VehicleExpenses({ vehicle, locale }: { vehicle: Vehicle;
   const fields = serviceHistoryText[locale];
   const common = vehicleText[locale];
   const [month, setMonth] = useState(currentMonth);
+  const [category, setCategory] = useState<"fuel" | "other">("fuel");
   const [editor, setEditor] = useState<ExpenseRecord | "new" | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -44,6 +50,7 @@ export default function VehicleExpenses({ vehicle, locale }: { vehicle: Vehicle;
   function openEditor(next: typeof editor) {
     setError("");
     setEditor(next);
+    setCategory(next && next !== "new" ? next.category : "fuel");
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -94,7 +101,12 @@ export default function VehicleExpenses({ vehicle, locale }: { vehicle: Vehicle;
 
   return (
     <section className={styles.history} aria-label={t.title}>
-      <h3 className={styles.panelHeading}>{t.title}</h3>
+      <div className={styles.panelBar}>
+        <h3 className={styles.panelHeading}>{t.title}</h3>
+        <button type="button" className={styles.primary} onClick={() => openEditor("new")} disabled={pending}>
+          <GarageIcon name="plus" />{t.add}
+        </button>
+      </div>
       <div className={styles.historyBody}>
         <div className={styles.spendingChart}>
           <div className={styles.chartHeader}>
@@ -131,15 +143,10 @@ export default function VehicleExpenses({ vehicle, locale }: { vehicle: Vehicle;
         </div>
         <div className={styles.expenseControls}>
           <div className={styles.expenseMonth}>
-            <label>{t.month}
-              <select value={month} onChange={(event) => setMonth(event.target.value)}>
-                {months.map((value) => (
-                  <option value={value} key={value}>{monthLabel.format(new Date(value + "-01"))}</option>
-                ))}
-              </select>
-            </label>
+            <GarageDropdown label={t.month} placeholder={t.month} noResults={common.noMatches}
+              value={month} onChange={setMonth}
+              groups={[{ options: months.map((value) => ({ value, label: monthLabel.format(new Date(value + "-01")) })) }]} />
           </div>
-          {editor === null && <button type="button" className={styles.primary} onClick={() => openEditor("new")}>{t.add}</button>}
         </div>
         <dl className={styles.expenseTotals} aria-live="polite" aria-atomic="true">
           <div><dt>{t.total}</dt><dd>{currency.format(total / 100)}</dd></div>
@@ -148,46 +155,46 @@ export default function VehicleExpenses({ vehicle, locale }: { vehicle: Vehicle;
           <div><dt>{t.other}</dt><dd>{currency.format(totals.other / 100)}</dd></div>
         </dl>
         {editor !== null && (
-          <form className={styles.editor} onSubmit={save} aria-label={existing ? t.edit : t.add}>
-            <div className={styles.fields}>
-              <label>{t.category}<select name="category" defaultValue={existing?.category ?? "fuel"} disabled={pending}>
-                <option value="fuel">{t.fuel}</option>
-                <option value="other">{t.other}</option>
-              </select></label>
-              <label>{fields.date}<input name="date" type="date" defaultValue={existing?.date} required disabled={pending} /></label>
-              <label>{t.description} ({t.optional})<input name="kind" defaultValue={existing?.kind} maxLength={120} disabled={pending} /></label>
-              <label>{fields.mileage} · {t.optional}<input name="mileage" type="number" min={0} step={1} defaultValue={existing?.mileage} disabled={pending} /></label>
-              <label>{fields.amount}<input name="amount" inputMode="decimal" defaultValue={existing ? (existing.amountCents / 100).toFixed(2) : ""} required disabled={pending} /></label>
-              <label className={styles.historyNote}>{fields.note}<textarea name="note" defaultValue={existing?.note} maxLength={1000} rows={3} disabled={pending} /></label>
-            </div>
-            <div className={styles.actions}>
-              <button className={styles.primary} disabled={pending}>{common.save}</button>
-              <button type="button" className={styles.secondary} disabled={pending} onClick={() => openEditor(null)}>{common.cancel}</button>
-            </div>
-          </form>
+          <GarageDialog title={existing ? t.edit : t.add} pending={pending} onClose={() => openEditor(null)}>
+            <form className={styles.editor} onSubmit={save} aria-label={existing ? t.edit : t.add}>
+              <div className={styles.fields}>
+                <GarageDropdown label={t.category} placeholder={t.category} name="category" noResults={common.noMatches}
+                  value={category} disabled={pending} onChange={(value) => setCategory(value === "other" ? "other" : "fuel")}
+                  groups={[{ options: [{ value: "fuel", label: t.fuel }, { value: "other", label: t.other }] }]} />
+                <GarageDate label={fields.date} name="date" locale={locale} defaultValue={existing?.date} required disabled={pending} />
+                <label>{t.description} ({t.optional})<input name="kind" defaultValue={existing?.kind} maxLength={120} disabled={pending} /></label>
+                <label>{fields.mileage} · {t.optional}<input name="mileage" type="number" min={0} step={1} defaultValue={existing?.mileage} disabled={pending} /></label>
+                <label>{fields.amount}<input name="amount" inputMode="decimal" defaultValue={existing ? (existing.amountCents / 100).toFixed(2) : ""} required disabled={pending} /></label>
+                <label className={styles.historyNote}>{fields.note}<textarea name="note" defaultValue={existing?.note} maxLength={1000} rows={3} disabled={pending} /></label>
+              </div>
+              {error && <p role="alert" className={styles.error}>{error}</p>}
+              <div className={styles.actions}>
+                <button type="button" className={styles.secondary} disabled={pending} onClick={() => openEditor(null)}>{common.cancel}</button>
+                <button className={styles.primary} disabled={pending}>{common.save}</button>
+              </div>
+            </form>
+          </GarageDialog>
         )}
-        {error && <p role="alert" className={styles.error}>{error}</p>}
-        {entries.length === 0 ? <p>{t.empty}</p> : (
-          <ul className={styles.list}>
-            {entries.map((entry) => (
-              <li key={entry.category + "-" + entry.id} className={styles.serviceRecord}>
-                <div>
-                  <h3>{entry.kind || t[entry.category]}</h3>
-                  <p>
-                    {entry.kind && t[entry.category] + " · "}
-                    <time dateTime={entry.date}>{date.format(new Date(entry.date))}</time>
-                    {entry.mileage !== undefined && " · " + number.format(entry.mileage) + " " + common.kilometers}
-                    {" · " + currency.format(entry.amountCents / 100)}
-                  </p>
+        {editor === null && error && <p role="alert" className={styles.error}>{error}</p>}
+        {entries.length === 0 ? <GarageEmpty icon="expenses">{t.empty}</GarageEmpty> : (
+          <RecordTable name={t.title} headers={[t.description, fields.date, fields.mileage, fields.amount]}
+            rows={entries.map((entry) => ({
+              key: entry.category + "-" + entry.id,
+              cells: [
+                <>
+                  <strong>{entry.kind || t[entry.category]}</strong>
+                  {entry.kind && <p className={styles.recordCategory}>{t[entry.category]}</p>}
                   {entry.note && <p className={styles.serviceNote}>{entry.note}</p>}
-                </div>
-                {entry.category !== "service" && (
-                  <button type="button" className={styles.secondary} aria-label={t.edit + " — " + (entry.kind || t[entry.category])}
-                    disabled={editor !== null} onClick={() => openEditor(entry)}>{common.edit}</button>
-                )}
-              </li>
-            ))}
-          </ul>
+                </>,
+                <time key="date" dateTime={entry.date}>{date.format(new Date(entry.date))}</time>,
+                entry.mileage === undefined ? "—" : number.format(entry.mileage) + " " + common.kilometers,
+                currency.format(entry.amountCents / 100),
+              ],
+              action: entry.category !== "service" && (
+                <button type="button" className={styles.textAction} aria-label={t.edit + " — " + (entry.kind || t[entry.category])}
+                  disabled={pending} onClick={() => openEditor(entry)}>{common.edit}</button>
+              ),
+            }))} />
         )}
       </div>
     </section>

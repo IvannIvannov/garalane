@@ -8,7 +8,10 @@ import { vehicleText } from "@/i18n/vehicles";
 
 import styles from "./garage.module.css";
 import VehicleFields from "./VehicleFields";
-import Image from "next/image";
+import GarageConcept from "./GarageConcept";
+import GarageDialog from "./GarageDialog";
+import GarageDropdown from "./GarageDropdown";
+import GarageIcon from "./GarageIcon";
 import GarageDashboard from "./GarageDashboard";
 import GarageBackup from "./GarageBackup";
 import {
@@ -29,6 +32,7 @@ export default function VehicleGarage({ locale }: { locale: Locale }) {
   const snapshot = useSyncExternalStore(subscribeToVehicles, getVehicleSnapshot, serverSnapshot);
   const [editor, setEditor] = useState<Vehicle | "new" | null>(null);
   const [selectedId, setSelectedId] = useState("");
+  const [removing, setRemoving] = useState<Vehicle | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -102,61 +106,94 @@ export default function VehicleGarage({ locale }: { locale: Locale }) {
   }
 
   function remove(vehicle: Vehicle) {
-    if (!window.confirm(t.confirm.replace("{vehicle}", () => `${vehicle.make} ${vehicle.model}`))) return;
     setAnnouncement("");
+    setRemoving(vehicle);
+    setError("");
+  }
+
+  function confirmRemoval(vehicle: Vehicle) {
     void apply((current) => current.some(({ id }) => id === vehicle.id)
       ? current.filter(({ id }) => id !== vehicle.id)
-      : null);
+      : null, () => {
+        setRemoving(null);
+        requestAnimationFrame(() => document.getElementById("garage-add")?.focus());
+      });
   }
 
   return (
     <section className={styles.workspace} aria-label={t.title} aria-busy={pending}>
       <div className={styles.garageToolbar}>
-        <h1>{t.title}</h1>
-        {editor === null && (
-          <button className="action" type="button" onClick={() => openEditor("new")} disabled={pending}>
-            <span aria-hidden="true">+</span> {t.add}
-          </button>
-        )}
+        <div><h1>{t.title}</h1><p>{t.description}</p></div>
+        <button id="garage-add" className={styles.primary} type="button" onClick={() => openEditor("new")} disabled={pending}>
+          <GarageIcon name="plus" />{t.add}
+        </button>
       </div>
       {editor !== null && (
-        <form className={styles.editor} onSubmit={save}>
-          <h2>{existing ? t.edit : t.add}</h2>
-          <VehicleFields existing={existing} locale={locale} pending={pending} />
-          <div className={styles.actions}>
-            <button className={styles.primary} disabled={pending}>{t.save}</button>
-            <button className={styles.secondary} type="button" disabled={pending} onClick={() => openEditor(null)}>{t.cancel}</button>
-          </div>
-        </form>
+        <GarageDialog title={existing ? t.edit : t.add} pending={pending} onClose={() => openEditor(null)}>
+          <form className={styles.editor} onSubmit={save}>
+            <VehicleFields existing={existing} locale={locale} pending={pending} />
+            {error && <p role="alert" className={styles.error}>{error}</p>}
+            <div className={styles.actions}>
+              <button type="button" className={styles.secondary} disabled={pending} onClick={() => openEditor(null)}>{t.cancel}</button>
+              <button className={styles.primary} disabled={pending}>{t.save}</button>
+            </div>
+          </form>
+        </GarageDialog>
       )}
-      {error && <p role="alert" className={styles.error}>{error}</p>}
+      {removing && (
+        <GarageDialog title={t.remove} pending={pending} compact onClose={() => setRemoving(null)}>
+          <div className={styles.editor}>
+            <p>{t.confirm.replace("{vehicle}", () => removing.make + " " + removing.model)}</p>
+            {error && <p role="alert" className={styles.error}>{error}</p>}
+            <div className={styles.actions}>
+              <button type="button" className={styles.secondary} disabled={pending} onClick={() => setRemoving(null)}>{t.cancel}</button>
+              <button type="button" className={styles.danger} disabled={pending} onClick={() => confirmRemoval(removing)}>{t.remove}</button>
+            </div>
+          </div>
+        </GarageDialog>
+      )}
       {announcement && <p className={styles.garageWelcome} role="status">{announcement}</p>}
       {selected ? (
         <div className={styles.garageLayout}>
           <aside className={styles.fleet}>
-            <h2>{dashboard.fleet}<span>{vehicles.length}</span></h2>
-            <ul>
-              {vehicles.map((vehicle) => (
-                <li key={vehicle.id}>
-                  <button type="button" aria-pressed={selected.id === vehicle.id} disabled={editor !== null || pending}
-                    onClick={() => { setSelectedId(vehicle.id); setAnnouncement(""); }}>
-                    <strong>{vehicle.make} {vehicle.model}</strong>
-                    <span>{vehicle.year}{vehicle.fuel && " · " + t.fuels[vehicle.fuel]}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <div className={styles.fleetList}>
+              <h2>{dashboard.fleet}<span>{vehicles.length}</span></h2>
+              <ul>
+                {vehicles.map((vehicle) => (
+                  <li key={vehicle.id}>
+                    <button type="button" aria-pressed={selected.id === vehicle.id} disabled={pending}
+                      onClick={() => { setSelectedId(vehicle.id); setAnnouncement(""); }}>
+                      <GarageIcon name="car" />
+                      <span>
+                        <strong>{vehicle.make} {vehicle.model}</strong>
+                        <small>{vehicle.year}{vehicle.fuel && " · " + t.fuels[vehicle.fuel]}</small>
+                      </span>
+                      <GarageIcon name="chevron" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className={styles.fleetDropdown}>
+              <GarageDropdown label={dashboard.fleet} placeholder={dashboard.fleet} noResults={t.noMatches}
+                value={selected.id} disabled={pending}
+                groups={[{ options: vehicles.map(({ id, make, model, year }) => ({ value: id, label: `${make} ${model} · ${year}` })) }]}
+                onChange={(id) => { setSelectedId(id); setAnnouncement(""); }} />
+            </div>
           </aside>
-          <GarageDashboard key={selected.id} vehicle={selected} locale={locale} locked={pending || editor !== null}
+          <GarageDashboard vehicle={selected} locale={locale} locked={pending}
             edit={() => openEditor(selected)} remove={() => remove(selected)} />
         </div>
-      ) : !editor && (
+      ) : (
         <div className={styles.garageEmpty}>
           <div className={styles.emptyCopy}><h2>{dashboard.emptyTitle}</h2><p>{dashboard.emptyCopy}</p></div>
-          <Image src="/hero.webp" alt="" fill sizes="(max-width: 620px) 155vw, 100vw" />
+          <GarageConcept caption={dashboard.concept} />
         </div>
       )}
-      <GarageBackup locale={locale} hasVehicles={vehicles.length > 0} disabled={pending || editor !== null} />
+      <div>
+        <GarageBackup locale={locale} hasVehicles={vehicles.length > 0} disabled={pending || editor !== null} />
+        <p className={styles.storage}>{t.storage}</p>
+      </div>
     </section>
   );
 }

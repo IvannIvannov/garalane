@@ -5,6 +5,7 @@ import { useId, useRef, useState, type ChangeEvent } from "react";
 import type { Locale } from "@/i18n/config";
 import { garageBackupText } from "@/i18n/garage-backup";
 
+import GarageIcon from "./GarageIcon";
 import { createBackup, mergeBackup, readBackup } from "./garage-backup";
 import styles from "./garage.module.css";
 import { localDate } from "./service-record";
@@ -72,7 +73,7 @@ export default function GarageBackup({
 
   return (
     <details className={styles.backup}>
-      <summary>{t.title}</summary>
+      <summary><GarageIcon name="archive" />{t.title}<GarageIcon name="chevron" /></summary>
       <p id={id}>{t.description}</p>
       <div className={styles.actions} aria-busy={pending}>
         <button type="button" className={styles.secondary} disabled={disabled || pending || !hasVehicles} onClick={download}>{t.export}</button>

@@ -70,12 +70,16 @@ export default function GarageDropdown({
     if (event.nativeEvent.isComposing) return;
     if (event.key === "Escape" && expanded) {
       event.preventDefault();
+      event.stopPropagation();
       close();
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       const down = event.key === "ArrowDown";
       if (!expanded) begin(down ? 0 : options.length - 1);
       else if (options.length) setActive(down ? Math.min(active + 1, options.length - 1) : active <= 0 ? options.length - 1 : active - 1);
+    } else if (expanded && (event.key === "PageUp" || event.key === "PageDown")) {
+      event.preventDefault();
+      if (options.length) setActive(event.key === "PageUp" ? 0 : options.length - 1);
     } else if (event.key === "Enter" && expanded) {
       event.preventDefault();
       const option = options[active] ?? (options.length === 1 ? options[0] : undefined);
