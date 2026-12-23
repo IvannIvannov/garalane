@@ -15,6 +15,11 @@ const homeContent = {
       label: "Automotive services", title: "Find the right hands for your car.",
       description: "We’re building a directory where drivers can find local specialists by the work they need done.",
       status: "Directory in development",
+      map: {
+        title: "Service map",
+        note: "Illustrative locations",
+        categories: { repair: "Repairs", detailing: "Detailing", tires: "Tires", parts: "Parts", specialists: "Specialists" },
+      },
       items: [
         ["Repair shops & service centers", "Routine servicing, diagnostics, mechanical and electrical repairs."],
         ["Car washes & detailing", "From a quick exterior wash to paint correction and interior care."],
@@ -51,6 +56,11 @@ const homeContent = {
       label: "Автомобилни услуги", title: "Намери точния специалист.",
       description: "Разработваме каталог, в който ще можеш да намериш специалист наблизо според нуждите на автомобила си.",
       status: "Каталогът е в разработка",
+      map: {
+        title: "Карта на услугите",
+        note: "Примерни местоположения",
+        categories: { repair: "Ремонти", detailing: "Детайлинг", tires: "Гуми", parts: "Части", specialists: "Специалисти" },
+      },
       items: [
         ["Автосервизи и сервизни центрове", "Периодично обслужване, диагностика и ремонт на механични и електрически системи."],
         ["Автомивки и детайлинг", "От бързо външно измиване до полиране и грижа за салона."],

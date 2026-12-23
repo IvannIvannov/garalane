@@ -59,7 +59,7 @@
   color: var(--dark-copy);
   line-height: 1.65;
 }
-.actions, .secondary, .workshop a { display: flex; align-items: center; }
+.actions, .secondary { display: flex; align-items: center; }
 .actions { flex-wrap: wrap; gap: 10px 28px; margin-top: 34px; }
 .secondary {
   gap: 12px;
@@ -68,8 +68,8 @@
   font-size: .94rem;
   font-weight: 660;
 }
-.secondary:hover, .workshop a:hover { color: var(--lime); }
-.secondary svg, .workshop svg { transform: rotate(90deg); }
+.secondary:hover { color: var(--lime); }
+.secondary svg { transform: rotate(90deg); }
 .vehicleStage {
   position: absolute;
   width: 68%;
@@ -125,24 +125,6 @@
 .directory details[open] summary::after { content: "−"; }
 .directory summary:hover { color: #455f7a; }
 .directory details p { padding: 0 32px 22px 0; color: var(--muted); }
-.workshop {
-  position: relative;
-  align-self: stretch;
-  min-height: 36vw;
-  overflow: hidden;
-  border-radius: 4px;
-  background: var(--graphite);
-}
-.workshop img { object-fit: cover; filter: grayscale(1); }
-.workshop a {
-  position: absolute;
-  inset: auto 0 0;
-  justify-content: space-between;
-  background: linear-gradient(transparent, #080d12e6);
-  padding: 65px 30px 26px;
-  font-weight: 700;
-  color: white;
-}
 .business {
   grid-template-columns: .8fr 2fr 2fr;
   gap: 4vw;
@@ -184,7 +166,6 @@
   .vehicleStage { position: relative; inset: auto; width: 112%; margin: 8px -6% 0; transform: none; }
   .grid, .business { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .business { gap: 18px; padding-top: 32px; }
-  .workshop { min-height: 0; aspect-ratio: 1.22; }
   .garage figure { width: min(100%, 540px); justify-self: center; }
 }
 @media (min-width: 761px) and (max-width: 800px) {

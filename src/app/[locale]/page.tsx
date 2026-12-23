@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -12,6 +11,7 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { getHomeContent } from "@/i18n/home";
 
 import HeroGallery from "./HeroGallery";
+import ServiceMap from "./ServiceMap";
 import styles from "./page.module.css";
 
 export default async function HomePage({
@@ -85,19 +85,7 @@ export default async function HomePage({
               </div>
             </div>
 
-            <div className={styles.workshop}>
-              <Image
-                src="/workshop.webp"
-                fill
-                sizes="(max-width: 800px) 90vw, 42vw"
-                alt=""
-              />
-
-              <a href="#business">
-                {services.business}
-                <ArrowIcon />
-              </a>
-            </div>
+            <ServiceMap {...services.map} business={services.business} />
           </div>
 
           <div className={styles.business} id="business">
